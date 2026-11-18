@@ -65,6 +65,59 @@ function Cursor:GetSelection() end
 --- Deletes the currently selected text
 function Cursor:DeleteSelection() end
 
+-- ------
+-- BUFFER
+-- ------
+
+--- The Buffer contains the actual text data and file metadata
+--- @class Buffer
+--- @field Path string The absolute path to the file on disk
+--- @field Name string The name of the file
+--- @field Size integer The size of the buffer in bytes
+--- @field StartCursor Loc The starting cursor location
+local Buffer = {}
+
+--- Inserts a string at the specified location
+--- @param loc Loc The location to insert at
+--- @param text string The text to insert
+function Buffer:Insert(loc, text) end
+
+--- Removes text between the start and end locations
+--- @param startLoc Loc The starting location
+--- @param endLoc Loc The ending location
+function Buffer:Remove(startLoc, endLoc) end
+
+--- Returns the rune (character) at the specified location
+--- @param loc Loc The location to get the rune from
+--- @return string rune The rune at the location
+function Buffer:RuneAt(loc) end
+
+--- Returns the word at the specified location
+--- @param loc Loc The location to get the word from
+--- @return string word The word at the location
+function Buffer:WordAt(loc) end
+
+--- Returns the string contents of the specified line number
+--- @param y integer The row index
+--- @return string line The line contents
+function Buffer:Line(y) end
+
+--- Returns the total number of lines in the buffer
+--- @return integer num The number of lines
+function Buffer:LinesNum() end
+
+--- Returns the byte index of the given position in a buffer
+--- @param pos Loc The position to get the byte offset for
+--- @return integer offset The byte offset
+function Buffer:ByteOffset(pos) end
+
+--- Saves the buffer to disk
+function Buffer:Save() end
+
+--- Returns true if the buffer has been modified since the last save
+--- @return boolean modified Whether the buffer is modified
+function Buffer:IsModified() end
+
 --- The BufPane connects the buffer and the window
 --- It provides a cursor (or multiple) and defines a set of actions
 --- that can be taken on the buffer
@@ -73,6 +126,3 @@ function Cursor:DeleteSelection() end
 ---@class BufPane
 ---@field Buf Buffer The buffer this BufPane views
 ---@field Cursor Cursor The currently active buffer cursor
-
----@class Buffer
----@field StartCursor Loc The start cursor location
