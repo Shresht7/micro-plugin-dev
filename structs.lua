@@ -122,57 +122,66 @@ function Buffer:IsModified() end
 -- BUFPANE
 -- -------
 
+--- Source: https://pkg.go.dev/github.com/micro-editor/micro/v2/internal/action#BufPane
+
 --- The BufPane connects the buffer and the window viewport
 --- It provides a cursor (or multiple) and defines a set of actions
 --- that can be taken on the buffer
 ---@class BufPane
 ---@field Buf Buffer The buffer this BufPane views
 ---@field Cursor Cursor The currently active cursor (primary)
+---@field DoubleClick boolean Was the last mouse event actually a double click?
+---@field TripleClick boolean Was the last mouse event a triple click?
 local BufPane = {}
 
---- Returns the internal ID of this BufPane
---- @returns integer id The internal ID
-function BufPane:ID() end
+--- Adds a new tab with an empty buffer
+--- @returns boolean
+function BufPane:AddTab() end
 
---- Closes this pane. If this is the last pane viewing a modified buffer,
---- it will prompt the user to save
-function BufPane:Quit() end
+--- Cycles the suggestions and performs autocompletion if there are suggestions
+--- @returns boolean
+function BufPane:Autocomplete() end
 
---- Force closes the pane without saving
-function BufPane:ForceQuit() end
+--- Deletes the previous character
+--- @returns boolean
+function BufPane:Backspace() end
 
---- Saves the buffer attached to this pane
-function BufPane:Save() end
+--- Creates a new keybinding
+--- @param args string[] The keys for the binding
+function BufPane:BindCmd(args) end
 
---- Opens a terminal running the specified command in this panel
---- @param args string[] The command and its arguments (e.g. {"bash", "-c", "ls"})
-function BufPane:TermCmd(args) end
+--- Returns the current bindings tree for this buffer
+--- @returns table KeyTree TODO: describe structure for KeyTree
+function BufPane:Bindings() end
 
---- Executes a command exactly as if the user typed it into the command bar
---- @param cmd string The command string
-function BufPane:HandleCommand(cmd) end
-
---- Spawns a new tab executing the specified command (usually opening a file)
+--- Changes the current working directory
 --- @param args string[]
-function BufPane:NewTabCmd(args) end
+function BufPane:CdCmd(args) end
 
---- Searches the buffer for the given string
---- @param searchStr string The string to search for
---- @param regex boolean Whether the search string should be evaluated as a regular expression
---- @param ignoreCase boolean Whether to ignore case
-function BufPane:Search(searchStr, regex, ignoreCase) end
-
---- Jumps the cursor to the next occurrence of the active search
-function BufPane:FindNext() end
-
---- Jumps the cursor to the previous occurrence of the active search
-function BufPane:FindPrevious() end
-
---- Centers the viewport on the primary cursor
+--- Centers the view on the cursor
+--- @returns boolean
 function BufPane:Center() end
 
---- Scrolls the pane viewport up by one page
-function BufPane:PageUp() end
+--- Clears the InfoBar
+--- @returns boolean
+function BufPane:ClearInfo() end
 
---- Scrolls the pane viewport down by one page
-function BufPane:PageDown() end
+--- Clears the InfoBar. An alias for ClearInfo
+--- @returns boolean
+function BufPane:ClearStatus() end
+
+--- Closes this pane
+function BufPane:Close() end
+
+--- CommandMode lets the user enter a command
+--- @returns boolean
+function BufPane:CommandMode() end
+
+--- Copy the selection to the system clipboard
+--- @returns boolean
+function BufPane:Copy() end
+
+--- Copies the current line to the clipboard.
+--- If there is a selection, it copies all lines that are (fully or partially) selected
+--- @returns boolean
+function BufPane:CopyLine() end
