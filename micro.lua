@@ -40,6 +40,8 @@ function import(module)
     -- NOTE: Add more modules here as needed
     if module == "micro" then
         return micro
+    elseif module == "micro/config" then
+        return config
     end
 end
 
