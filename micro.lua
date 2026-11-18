@@ -23,31 +23,11 @@
 -- - Plugin files
 -- - Syntax Header Files
 
--- -----
--- MICRO
--- -----
-
----@class Micro
-micro = {}
-
--- ------
--- IMPORT
--- ------
-
----@param module string
----@return any
-function import(module)
-    -- NOTE: Add more modules here as needed
-    if module == "micro" then
-        return micro
-    elseif module == "micro/config" then
-        return config
-    end
-end
-
 -- -------------
 -- LUA CALLBACKS
 -- -------------
+
+-- Source: https://github.com/micro-editor/micro/blob/master/runtime/help/plugins.md#lua-callbacks
 
 --- Initialization function called before the buffers have been initialized
 function preinit() end
@@ -105,3 +85,69 @@ function preRune(bufpane, rune) end
 --- Useful for detecting various changes of micro's state
 --- that cannot be detected using other callbacks
 function onAnyEvent() end
+
+-- -----
+-- MICRO
+-- -----
+
+-- Source: https://github.com/micro-editor/micro/blob/master/runtime/help/plugins.md#lua-callbacks
+
+---@class Micro
+micro = {}
+
+--- Temporarily close micro and print a message
+--- @param msg any[] The message to display
+function micro.TermMessage(msg) end
+
+--- Temporarily close micro and print an error formatted as
+--- `filename, lineNum: err`
+--- @param filename string The name of the file
+--- @param lineNum integer The line number
+--- @param err string The error message
+function micro.TermError(filename, lineNum, err) end
+
+--- Returns the infobar BufPane object
+--- @return InfoPane
+function micro.InfoBar() end
+
+--- Write a message to `log.txt`
+--- requires `-debug` flag or binary built with `build-dbg`
+--- @param msg any[] The message to log
+function micro.Log(msg) end
+
+-- Register the given lua function as accessible from the statusline formatting options
+--- @param fn string The function name
+function micro.SetStatusInfoFn(fn) end
+
+--- Returns the current BufPane, or nil if the current pane is not a BufPane
+--- @return BufPane|nil
+function micro.CurPane() end
+
+--- Returns the current tab
+--- @return Tab
+function micro.CurTab() end
+
+--- Returns the global tab list
+--- @return TabList
+function micro.Tabs() end
+
+--- Run function `f` in the background after time `t` elapses
+--- See https://pkg.go.dev/time#Duration for the usage of `time.Duration`
+--- @param t any The time.Duration
+--- @param f function The function to run
+function micro.After(t, f) end
+
+-- ------
+-- IMPORT
+-- ------
+
+---@param module string
+---@return any
+function import(module)
+    -- NOTE: Add more modules here as needed
+    if module == "micro" then
+        return micro
+    elseif module == "micro/config" then
+        return config
+    end
+end
