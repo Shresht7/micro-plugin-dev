@@ -185,3 +185,51 @@ function BufPane:Copy() end
 --- If there is a selection, it copies all lines that are (fully or partially) selected
 --- @returns boolean
 function BufPane:CopyLine() end
+
+--- Moves the cursor down
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorDown() end
+
+--- Moves the cursor to the end of the buffer
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorEnd() end
+
+--- Moves the cursor left
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorLeft() end
+
+--- Places the cursor a page down,
+--- moving the view to keep the cursor at the same relative position
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorPageDown() end
+
+--- Places the cursor a page up,
+--- moving the view to keep the cursor at the same relative position
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorPageUp() end
+
+--- Moves the cursor right
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorRight() end
+
+--- Moves the cursor to the start of the buffer
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorStart() end
+
+--- Moves the cursor to the bottom of the view,
+--- offset by scroll margin unless at the beginning or end of the file
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorToViewBottom() end
+
+--- Moves the cursor to the center of the view
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorToViewCenter() end
+
+--- Moves the cursor to the top of the view,
+--- offset by scroll margin unless at the beginning or end of the file
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorToViewTop() end
+
+--- Moves the cursor up
+--- @return boolean success Whether the cursor was moved
+function BufPane:CursorUp() end
