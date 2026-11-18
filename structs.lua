@@ -233,3 +233,45 @@ function BufPane:CursorToViewTop() end
 --- Moves the cursor up
 --- @return boolean success Whether the cursor was moved
 function BufPane:CursorUp() end
+
+--- Cut the selction to the system clipboard
+--- @returns boolean
+function BufPane:Cut() end
+
+--- Cuts the current line to the clipboard
+--- If there is a selection, it cuts all lines that are (fully or partially) in the selection
+--- @returns boolean
+function BufPane:CutLine() end
+
+--- Cycles back in the autocomplete suggestion list
+--- @returns boolean
+function BufPane:CycleAutocompleteBack() end
+
+--- Deletes the next character
+--- @returns boolean
+function BufPane:Delete() end
+
+--- Deletes the current line.
+--- If there is a selection, deletes all lines that are (fully or partially) in the selection
+--- @returns boolean
+function BufPane:DeleteLine() end
+
+--- Deletes the sub-word to the left of the cursor
+--- @returns boolean
+function BufPane:DeleteSubWordLeft() end
+
+--- Deletes the sub-word to the right of the cursor
+--- @returns boolean
+function BufPane:DeleteSubWordRight() end
+
+--- Deletes the word to the left of the cursor
+--- @returns boolean
+function BufPane:DeleteWordLeft() end
+
+--- Deletes the word to the right of the cursor
+--- @returns boolean
+function BufPane:DeleteWordRight() end
+
+--- Deselects on the current cursor
+--- @returns boolean
+function BufPane:Deselect() end
