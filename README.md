@@ -1,5 +1,8 @@
 # `micro-plugin-dev`
 
+> [!WARNING]
+> Very Work-in-Progress.
+
 Type Definitions for the [Micro text editor plugins API][micro-plugins-md]
 
 Provides IntelliSense, AutoComplete and DX when building Micro plugins in VS Code.
