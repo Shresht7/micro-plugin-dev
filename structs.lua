@@ -118,11 +118,61 @@ function Buffer:Save() end
 --- @return boolean modified Whether the buffer is modified
 function Buffer:IsModified() end
 
---- The BufPane connects the buffer and the window
+-- -------
+-- BUFPANE
+-- -------
+
+--- The BufPane connects the buffer and the window viewport
 --- It provides a cursor (or multiple) and defines a set of actions
 --- that can be taken on the buffer
---- The `ActionHandler` can access the window for necessary info about
---- visual positions for mouse clicks and scrolling
 ---@class BufPane
 ---@field Buf Buffer The buffer this BufPane views
----@field Cursor Cursor The currently active buffer cursor
+---@field Cursor Cursor The currently active cursor (primary)
+local BufPane = {}
+
+--- Returns the internal ID of this BufPane
+--- @returns integer id The internal ID
+function BufPane:ID() end
+
+--- Closes this pane. If this is the last pane viewing a modified buffer,
+--- it will prompt the user to save
+function BufPane:Quit() end
+
+--- Force closes the pane without saving
+function BufPane:ForceQuit() end
+
+--- Saves the buffer attached to this pane
+function BufPane:Save() end
+
+--- Opens a terminal running the specified command in this panel
+--- @param args string[] The command and its arguments (e.g. {"bash", "-c", "ls"})
+function BufPane:TermCmd(args) end
+
+--- Executes a command exactly as if the user typed it into the command bar
+--- @param cmd string The command string
+function BufPane:HandleCommand(cmd) end
+
+--- Spawns a new tab executing the specified command (usually opening a file)
+--- @param args string[]
+function BufPane:NewTabCmd(args) end
+
+--- Searches the buffer for the given string
+--- @param searchStr string The string to search for
+--- @param regex boolean Whether the search string should be evaluated as a regular expression
+--- @param ignoreCase boolean Whether to ignore case
+function BufPane:Search(searchStr, regex, ignoreCase) end
+
+--- Jumps the cursor to the next occurrence of the active search
+function BufPane:FindNext() end
+
+--- Jumps the cursor to the previous occurrence of the active search
+function BufPane:FindPrevious() end
+
+--- Centers the viewport on the primary cursor
+function BufPane:Center() end
+
+--- Scrolls the pane viewport up by one page
+function BufPane:PageUp() end
+
+--- Scrolls the pane viewport down by one page
+function BufPane:PageDown() end
