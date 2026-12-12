@@ -26,6 +26,20 @@ Provides IntelliSense, AutoComplete and DX when building Micro plugins in VS Cod
 > [!NOTE]
 > Make sure VS Code [Lua extension][Lua-Extension] is installed.
 
+## Development
+
+For micro specific type definitions, use go-luacats on the source repository:
+
+```sh
+go-luacats <path/to/go/source/package> .\lib --symbol action.TabList --symbol action.InfoPane --symbol screen.TermMessage ...
+```
+
+For something in the Go standard library:
+
+```sh
+go doc -src log.Println | go-luacats - > .\lib\log\Println.lua
+```
+
 ---
 
 ## License
