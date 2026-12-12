@@ -1,0 +1,4 @@
+---@meta
+
+---@alias FileFormat integer
+
