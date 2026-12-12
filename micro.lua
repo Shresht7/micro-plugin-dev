@@ -96,8 +96,8 @@ function onAnyEvent() end
 micro = {}
 
 --- Temporarily close micro and print a message
---- @param msg any[] The message to display
-function micro.TermMessage(msg) end
+--- @param ... any The message to display
+function micro.TermMessage(...) end
 
 --- Temporarily close micro and print an error formatted as
 --- `filename, lineNum: err`
@@ -112,8 +112,8 @@ function micro.InfoBar() end
 
 --- Write a message to `log.txt`
 --- requires `-debug` flag or binary built with `build-dbg`
---- @param msg any[] The message to log
-function micro.Log(msg) end
+--- @param ... any The message to log
+function micro.Log(...) end
 
 -- Register the given lua function as accessible from the statusline formatting options
 --- @param fn string The function name
@@ -140,6 +140,8 @@ function micro.After(t, f) end
 -- ------
 -- IMPORT
 -- ------
+
+-- https://github.com/micro-editor/micro/blob/master/cmd/micro/initlua.go#L26
 
 ---@param module string
 ---@return any
