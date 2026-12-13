@@ -1,0 +1,4 @@
+---@meta
+
+---@alias DiffStatus integer
+
