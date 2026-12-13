@@ -103,3 +103,43 @@ config.RTHelp = 2
 
 --- Runtime filetype for plugin source code
 config.RTPlugin = 3
+
+--- Registers a new option for the given plugin.
+--- The name of the option will be `pl.name`, and will have the given default value
+--- Since this registers a common option, the option will be modifiable on a per-buffer basis,
+--- while also having a global value (in the GlobalSettings map)
+---@param pl string The plugin name
+---@param name string The option name
+---@param defaultvalue any The default value
+function config.RegisterCommonOption(pl, name, defaultvalue) end
+
+--- Registers a global option
+--- The option cannot be modified locally to each buffer
+---@param pl string The plugin name
+---@param name string The option name
+---@param defaultvalue any The default value
+function config.RegisterGlobalOption(pl, name, defaultvalue) end
+
+--- Returns the value of a give plugin's option in the GlobalSettings map
+--- @param name string The option name
+--- @return any
+function config.GetGlobalOption(name) end
+
+--- Sets an option to a given value.
+--- Where the type of the value is the actual type of the value internally.
+--- Can return an error if the provided value is not valid for the given option.
+---@param option string
+---@param value any
+---@return any error An error if the value is invalid
+function config.SetGlobalOption(option, value) end
+
+--- Sets an option to a given value
+--- Where the type of the value is the actual type of the value internally.
+---@param option string
+---@param value any
+---@return any error An error if the value is invalid
+function config.SetGlobalOptionNative(option, value) end
+
+--- Path to micro's currently active config directory
+--- @return string path The path to the config directory
+function config.ConfigDir() end
