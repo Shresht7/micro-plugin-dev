@@ -50,7 +50,7 @@ function onBufferOpen(buf) end
 --- @param option string The name of the option
 --- @param old any The old value
 --- @param new any The new value
-function onOptionChange(buf, option, old, new) end
+function onBufferOptionChanged(buf, option, old, new) end
 
 --- Runs when a `bufpane` is opened
 --- @param bufpane BufPane The pane being opened
