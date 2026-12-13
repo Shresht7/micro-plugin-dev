@@ -38,5 +38,5 @@ function Tab:RemovePane(i) end
 function Tab:Resize() end
 
 --- CurPane returns the currently active pane
----@return BufPane
+---@return BufPane|nil
 function Tab:CurPane() end
