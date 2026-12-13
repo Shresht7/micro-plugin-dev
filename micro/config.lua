@@ -3,17 +3,25 @@
 ---@class MicroConfig
 config = {}
 
---- Registers a new command that can be executed from micro's command bar
+--- Create a command with the given name, and lua callback function when the command is run.
+--- A completer may also be given to specify how autocompletion should work with the custom command.
+--- Any lua function that takes a Buffer argument and returns a pair of string arrays is a valid completer, as are the built-in completers:
+--- - `FileComplete`: Autocomplete using files in the current directory
+--- - `HelpComplete`: Autocomplete using names of help documents
+--- - `OptionComplete`: Autocomplete using names of options
+--- - `OptionValueComplte`: Autocomplete using names of options, and valid values afterwards
+--- - `NoComplete`: No autocompletion suggestions
 --- @param name string The name of the command
---- @param action function The function to execute for the command
---- @param completer? function An optional autocomplete function for arguments
+--- @param action fun(bp: BufPane, args: string[]) The function to execute for the command
+--- @param completer? Completer An optional autocomplete function for arguments
 function config.MakeCommand(name, action, completer) end
 
 --- Binds a key to an action
 --- @param key string The key combination (e.g. Ctrl-r)
 --- @param action string The action to bind to the given key
---- @param global boolean Whether the binding is global or local to the current buffer
-function config.TryBindKey(key, action, global) end
+--- @param overwrite boolean Whether to overwrite existing binding
+--- @return boolean success Whether the binding was successful
+function config.TryBindKey(key, action, overwrite) end
 
 --- An empty autocomplete function to indicate that a command takes no arguments
 function config.NoComplete() end
