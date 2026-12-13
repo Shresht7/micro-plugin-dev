@@ -34,6 +34,12 @@ For micro specific type definitions, use go-luacats on the source repository:
 go-luacats <path/to/go/source/package> .\lib --symbol action.TabList --symbol action.InfoPane --symbol screen.TermMessage ...
 ```
 
+For tcell:
+
+```sh
+go-luacats <path/to/tcell> ./lib/tcell/mouse.lua
+```
+
 For something in the Go standard library:
 
 ```sh

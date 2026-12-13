@@ -63,13 +63,15 @@ function onSetActive(bufpane) end
 --- Runs when an `Action` is trigged by the user.
 --- `Action` refers to a bindable object (see `> help keybindings`)
 --- @param bufpane BufPane The pane with the action
+--- @param mouseEvent? EventMouse Mouse event info for mouse actions
 --- @return boolean success Whether the action was successful
-function onAction(bufpane) end
+function onAction(bufpane, mouseEvent) end
 
 --- Runs immediately before an `Action` is triggered by the user
 --- @param bufpane BufPane The pane with the action
+--- @param mouseEvent? EventMouse Mouse event info for mouse actions
 --- @return boolean cancel Whether the action should be cancelled
-function preAction(bufpane) end
+function preAction(bufpane, mouseEvent) end
 
 --- Runs when the composed rune has been inserted
 --- @param bufpane BufPane The pane where the rune was inserted
