@@ -21,3 +21,12 @@ function buffer.NewMessage(owner, msg, startPos, endPos, kind) end
 ---@return Message
 function buffer.NewMessageAtLine(owner, msg, line, kind) end
 
+--- Message Type: Info
+buffer.MTInfo = 1
+
+--- Message Type: Warning
+buffer.MTWarning = 2
+
+--- Message Type: Error
+buffer.MTError = 3
+
