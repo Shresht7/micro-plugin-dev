@@ -7,7 +7,7 @@ shell = {}
 --- Runs an executable with the given arguments, and pipes the output (stderr and stdout)
 --- of the executable to an internal buffer, which is returned as a string, along with a possible error
 ---@param name string The command name
----@param ... string[] The arguments
+---@param ... string The arguments
 ---@return string output
 ---@return any error The error if it fails
 function shell.ExecCommand(name, ...) end
