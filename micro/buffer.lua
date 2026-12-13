@@ -58,3 +58,15 @@ buffer.BTRaw = 5
 
 --- Buffer Type: Info Buffer Type
 buffer.BTInfo = 6
+
+--- Creates a new buffer with the given text at a certain path
+---@param text string
+---@param path string
+---@return Buffer
+function buffer.NewBuffer(text, path) end
+
+--- Creates a new buffer by reading the file at the given path from disk.
+---@param path string
+---@return Buffer
+---@return any err Returns an error if the read operation fails (e.g., file not found)
+function buffer.NewBufferFromFile(path) end
