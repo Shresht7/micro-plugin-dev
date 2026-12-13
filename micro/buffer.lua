@@ -3,7 +3,7 @@
 ---@class MicroBuffer
 buffer = {}
 
---- Creates a new message wtih an owner over a range defined by the start and end locations
+--- Creates a new message with an owner over a range defined by the start and end locations
 ---@param owner string
 ---@param msg string
 ---@param startPos Loc
@@ -12,7 +12,7 @@ buffer = {}
 ---@return Message
 function buffer.NewMessage(owner, msg, startPos, endPos, kind) end
 
---- Creates a new message with owner, type, and text at a given linedefined
+--- Creates a new message with owner, type, and text at a given line
 ---@param owner string
 ---@param msg string
 ---@param line integer
