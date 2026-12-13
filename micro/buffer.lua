@@ -70,3 +70,17 @@ function buffer.NewBuffer(text, path) end
 ---@return Buffer
 ---@return any err Returns an error if the read operation fails (e.g., file not found)
 function buffer.NewBufferFromFile(path) end
+
+--- Returns the byte index of the given position in the buffer
+---@param pos Loc
+---@param buf Buffer
+---@return integer
+function buffer.Bytesoffset(pos, buf) end
+
+--- Writes a string to the log buffer
+---@param s string
+function buffer.Log(s) end
+
+--- Returns the log buffer
+---@return Buffer
+function buffer.LogBuf() end
