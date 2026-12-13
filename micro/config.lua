@@ -51,3 +51,55 @@ function config.NoComplete() end
 --- @param overwrite boolean Whether to overwrite existing binding
 --- @return boolean success Whether the binding was successful
 function config.TryBindKey(key, action, overwrite) end
+
+--- Reload configuration files
+function config.Reload() end
+
+--- Add a runtime file to the `filetype` runtime filetype, with name `filename` and data `data`.
+---@param filetype RTFiletype
+---@param filename string
+---@param data string
+function config.AddRuntimeFileFromMemory(filetype, filename, data) end
+
+--- Add Runtime files for the given plugin with the given RTFiletype from a directory within the plugin root.
+--- Only adds files that match the pattern using Go's `filepath.Match`
+---@param plugin string
+---@param filetype RTFiletype
+---@param directory string
+---@param pattern string
+function config.AddRuntimeFilesFromDirectory(plugin, filetype, directory, pattern) end
+
+--- Add a given file inside the plugin root directory as a runtime file to the given RTFiletype category
+---@param plugin string
+---@param filetype RTFiletype
+---@param filepath string
+function config.AddRuntimeFile(plugin, filetype, filepath) end
+
+--- Returns a list of names of runtime files of the given type
+---@param filetype RTFiletype
+---@returns string[]
+function config.ListRuntimeFiles(filetype) end
+
+--- Returns the contents of a given runtime file
+---@param filetype RTFiletype
+---@param name string
+function config.ReadRuntimeFile(filetype, name) end
+
+--- Creates a new RTFiletype, and returns its value
+---@return RTFiletype
+function config.NewRTFiletype() end
+
+--- Runtime filetypes for various resources
+---@alias RTFiletype integer
+
+--- Runtime filetype for colorschemes
+config.RTColorscheme = 0
+
+--- Runtime filetype for syntax files
+config.RTSyntax = 1
+
+--- Runtime filetype for help documents
+config.RTHelp = 2
+
+--- Runtime filetype for plugin source code
+config.RTPlugin = 3
