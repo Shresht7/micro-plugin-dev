@@ -12,7 +12,7 @@ config = {}
 --- - `FileComplete`: Autocomplete using files in the current directory
 --- - `HelpComplete`: Autocomplete using names of help documents
 --- - `OptionComplete`: Autocomplete using names of options
---- - `OptionValueComplte`: Autocomplete using names of options, and valid values afterwards
+--- - `OptionValueComplete`: Autocomplete using names of options, and valid values afterwards
 --- - `NoComplete`: No autocompletion suggestions
 --- @param name string The name of the command
 --- @param action fun(bp: BufPane, args: string[]) The function to execute for the command
