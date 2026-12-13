@@ -3,6 +3,7 @@
 -- https://github.com/micro-editor/micro/blob/8ceb2874bc76c906977a4ad418cad8a061c018dd/cmd/micro/initlua.go#L67
 
 ---@class MicroConfig
+---@field ConfigDir string The path to the config directory
 config = {}
 
 --- Create a command with the given name, and lua callback function when the command is run.
@@ -77,7 +78,7 @@ function config.AddRuntimeFile(plugin, filetype, filepath) end
 
 --- Returns a list of names of runtime files of the given type
 ---@param filetype RTFiletype
----@returns string[]
+---@return string[]
 function config.ListRuntimeFiles(filetype) end
 
 --- Returns the contents of a given runtime file
@@ -140,7 +141,3 @@ function config.SetGlobalOption(option, value) end
 ---@param value any
 ---@return any error An error if the value is invalid
 function config.SetGlobalOptionNative(option, value) end
-
---- Path to micro's currently active config directory
---- @return string path The path to the config directory
-function config.ConfigDir() end
