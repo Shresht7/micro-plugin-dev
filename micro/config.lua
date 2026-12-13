@@ -43,8 +43,9 @@ function config.OptionComplete(b) end
 ---@return string[]
 function config.OptionValueComplete(b) end
 
---- An empty autocomplete function to indicate that a command takes no arguments
-function config.NoComplete() end
+--- Sentinel indicating a command takes no arguments (no completion suggestions)
+---@type any -- or nil/Completer sentinel
+config.NoComplete = nil
 
 --- Binds a key to an action
 --- @param key string The key combination (e.g. Ctrl-r)
