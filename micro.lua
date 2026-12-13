@@ -50,7 +50,7 @@ function onBufferOpen(buf) end
 --- @param option string The name of the option
 --- @param old any The old value
 --- @param new any The new value
-function onOptionChange(buf, option, old, new) end
+function onBufferOptionChanged(buf, option, old, new) end
 
 --- Runs when a `bufpane` is opened
 --- @param bufpane BufPane The pane being opened
@@ -63,13 +63,15 @@ function onSetActive(bufpane) end
 --- Runs when an `Action` is trigged by the user.
 --- `Action` refers to a bindable object (see `> help keybindings`)
 --- @param bufpane BufPane The pane with the action
+--- @param mouseEvent? EventMouse Mouse event info for mouse actions
 --- @return boolean success Whether the action was successful
-function onAction(bufpane) end
+function onAction(bufpane, mouseEvent) end
 
 --- Runs immediately before an `Action` is triggered by the user
 --- @param bufpane BufPane The pane with the action
+--- @param mouseEvent? EventMouse Mouse event info for mouse actions
 --- @return boolean cancel Whether the action should be cancelled
-function preAction(bufpane) end
+function preAction(bufpane, mouseEvent) end
 
 --- Runs when the composed rune has been inserted
 --- @param bufpane BufPane The pane where the rune was inserted
@@ -133,7 +135,7 @@ function micro.Tabs() end
 
 --- Run function `f` in the background after time `t` elapses
 --- See https://pkg.go.dev/time#Duration for the usage of `time.Duration`
---- @param t any The time.Duration
+--- @param t Duration The time.Duration
 --- @param f function The function to run
 function micro.After(t, f) end
 
@@ -145,6 +147,8 @@ function micro.After(t, f) end
 
 ---@param module string
 ---@return any
+---@overload fun(module: "time"): TimePackage
+---@overload fun(module: "regexp"): RegexpPackage
 function import(module)
     -- NOTE: Add more modules here as needed
     if module == "micro" then

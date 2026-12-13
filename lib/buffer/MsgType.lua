@@ -1,0 +1,3 @@
+---@meta
+
+---@alias MsgType integer
