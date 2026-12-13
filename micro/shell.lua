@@ -20,7 +20,7 @@ function shell.ExecCommand(name, ...) end
 --- @return any error
 function shell.RunCommand(input) end
 
---- Returns a function thatwill run the given shell command and returns its output
+--- Returns a function that will run the given shell command and returns its output
 ---@param input string The command string to execute
 ---@return fun():(string, any) bgFn The background function
 function shell.RunBackgroundShell(input) end
