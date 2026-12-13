@@ -150,6 +150,7 @@ function micro.After(t, f) end
 ---@overload fun(module: "micro/config"): MicroConfig
 ---@overload fun(module: "micro/shell"): MicroShell
 ---@overload fun(module: "micro/buffer"): MicroBuffer
+---@overload fun(module: "micro/util"): MicroUtil
 ---@overload fun(module: "time"): TimePackage
 ---@overload fun(module: "regexp"): RegexpPackage
 function import(module) end
