@@ -3,7 +3,6 @@
 ---@class MicroBuffer
 buffer = {}
 
-
 --- Creates a new message wtih an owner over a range defined by the start and end locations
 ---@param owner string
 ---@param msg string
@@ -30,3 +29,14 @@ buffer.MTWarning = 2
 --- Message Type: Error
 buffer.MTError = 3
 
+--- Creates a new location struct
+---@param x integer
+---@param y integer
+---@return Loc
+function buffer.Loc(x, y) end
+
+--- Creates a new scrolling location struct
+---@param line integer
+---@param row integer
+---@return SLoc
+function buffer.SLoc(line, row) end
