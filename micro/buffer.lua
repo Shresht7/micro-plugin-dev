@@ -21,13 +21,13 @@ function buffer.NewMessage(owner, msg, startPos, endPos, kind) end
 function buffer.NewMessageAtLine(owner, msg, line, kind) end
 
 --- Message Type: Info
-buffer.MTInfo = 1
+buffer.MTInfo = 0
 
 --- Message Type: Warning
-buffer.MTWarning = 2
+buffer.MTWarning = 1
 
 --- Message Type: Error
-buffer.MTError = 3
+buffer.MTError = 2
 
 --- Creates a new location struct
 ---@param x integer
@@ -42,22 +42,22 @@ function buffer.Loc(x, y) end
 function buffer.SLoc(line, row) end
 
 --- Buffer Type: Default Buffer Type
-buffer.BTDefault = 1
+buffer.BTDefault = 0
 
 --- Buffer Type: Help Buffer Type
-buffer.BTHelp = 2
+buffer.BTHelp = 1
 
 --- Buffer Type: Log Buffer Type
-buffer.BTLog = 3
+buffer.BTLog = 2
 
 --- Buffer Type: Scratch Buffer Type (cannot be saved)
-buffer.BTScratch = 4
+buffer.BTScratch = 3
 
 --- Buffer Type: Raw Buffer Type
-buffer.BTRaw = 5
+buffer.BTRaw = 4
 
 --- Buffer Type: Info Buffer Type
-buffer.BTInfo = 6
+buffer.BTInfo = 5
 
 --- Creates a new buffer with the given text at a certain path
 ---@param text string
