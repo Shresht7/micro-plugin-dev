@@ -148,6 +148,7 @@ function micro.After(t, f) end
 ---@param module string
 ---@return any
 ---@overload fun(module: "micro/config"): MicroConfig
+---@overload fun(module: "micro/shell"): MicroShell
 ---@overload fun(module: "time"): TimePackage
 ---@overload fun(module: "regexp"): RegexpPackage
 function import(module) end
