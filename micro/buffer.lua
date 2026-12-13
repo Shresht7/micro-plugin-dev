@@ -40,3 +40,21 @@ function buffer.Loc(x, y) end
 ---@param row integer
 ---@return SLoc
 function buffer.SLoc(line, row) end
+
+--- Buffer Type: Default Buffer Type
+buffer.BTDefault = 1
+
+--- Buffer Type: Help Buffer Type
+buffer.BTHelp = 2
+
+--- Buffer Type: Log Buffer Type
+buffer.BTLog = 3
+
+--- Buffer Type: Scratch Buffer Type (cannot be saved)
+buffer.BTScratch = 4
+
+--- Buffer Type: Raw Buffer Type
+buffer.BTRaw = 5
+
+--- Buffer Type: Info Buffer Type
+buffer.BTInfo = 6
