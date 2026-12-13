@@ -75,7 +75,7 @@ function buffer.NewBufferFromFile(path) end
 ---@param pos Loc
 ---@param buf Buffer
 ---@return integer
-function buffer.BytesOffset(pos, buf) end
+function buffer.ByteOffset(pos, buf) end
 
 --- Writes a string to the log buffer
 ---@param s string
