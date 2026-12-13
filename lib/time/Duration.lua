@@ -5,47 +5,15 @@
 --- largest representable duration to approximately 290 years.
 ---@alias Duration integer
 
----@param s string
----@return Duration
----@return any
-function ParseDuration(s) end
+Time.Nanosecond = 1
+Time.Microsecond = 1000 * Time.Nanosecond
+Time.Millisecond = 1000 * Time.Microsecond
+Time.Second = 1000 * Time.Millisecond
+Time.Minute = 60 * Time.Second
+Time.Hour = 60 * Time.Minute
 
----@param t Time
----@return Duration
-function Since(t) end
+---@alias Month integer
+Time.Month = 1
 
----@param t Time
----@return Duration
-function Until(t) end
-
----@return Duration
-function Duration:Abs() end
-
----@return number
-function Duration:Hours() end
-
----@return integer
-function Duration:Microseconds() end
-
----@return integer
-function Duration:Milliseconds() end
-
----@return number
-function Duration:Minutes() end
-
----@return integer
-function Duration:Nanoseconds() end
-
----@param m Duration
----@return Duration
-function Duration:Round(m) end
-
----@return number
-function Duration:Seconds() end
-
----@return string
-function Duration:String() end
-
----@param m Duration
----@return Duration
-function Duration:Truncate(m) end
+---@alias Weekday integer
+Time.Weekday = 1

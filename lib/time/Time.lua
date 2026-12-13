@@ -42,7 +42,7 @@
 --- correctly handles the case when only one of its arguments has a monotonic
 --- clock reading.
 ---@class Time
-local Time = {}
+Time = {}
 
 ---@param year integer
 ---@param month Month
