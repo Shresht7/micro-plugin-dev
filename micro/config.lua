@@ -83,6 +83,7 @@ function config.ListRuntimeFiles(filetype) end
 --- Returns the contents of a given runtime file
 ---@param filetype RTFiletype
 ---@param name string
+---@return string content The file content
 function config.ReadRuntimeFile(filetype, name) end
 
 --- Creates a new RTFiletype, and returns its value
