@@ -433,7 +433,7 @@ function Buffer:FindNext(s, start, stop, from, down, useRegex) end
 --- added or removed on the last line of the range
 ---@param start Loc
 ---@param stop Loc
----@param search Regexp
+---@param search regexp.Regexp
 ---@param replace integer[]
 ---@param captureGroups boolean
 ---@return integer
