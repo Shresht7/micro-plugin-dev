@@ -3,14 +3,6 @@
 ---@class utf8
 utf8 = {}
 
---- Numbers fundamental to the encoding.
----@type integer
-utf8.RuneSelf = 128
-
---- Numbers fundamental to the encoding.
----@type integer
-utf8.UTFMax = 4
-
 --- FullRune reports whether the bytes in p begin with a full UTF-8 encoding of a rune.
 --- An invalid encoding is considered a full Rune since it will convert as a width-1 error rune.
 ---@param p integer[]
@@ -87,14 +79,6 @@ function utf8.RuneLen(r) end
 ---@param r integer
 ---@return integer
 function utf8.EncodeRune(p, r) end
-
---- AppendRune appends the UTF-8 encoding of r to the end of p and
---- returns the extended buffer. If the rune is out of range,
---- it appends the encoding of [RuneError].
----@param p integer[]
----@param r integer
----@return integer[]
-function utf8.AppendRune(p, r) end
 
 --- RuneCount returns the number of runes in p. Erroneous and short
 --- encodings are treated as single runes of width 1 byte.
