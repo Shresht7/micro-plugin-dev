@@ -25,10 +25,10 @@
 --- use [URL.EscapedFragment] to retrieve the original encoding.
 --- 
 --- The [URL.String] method uses the [URL.EscapedPath] method to obtain the path.
----@class URL
+---@class url.URL
 ---@field Scheme string
 ---@field Opaque string encoded opaque data
----@field User Userinfo username and password information
+---@field User url.Userinfo|nil username and password information
 ---@field Host string "host" or "host:port" (see Hostname and Port methods)
 ---@field Path string path (relative paths may omit leading slash)
 ---@field Fragment string fragment for references (without '#')
@@ -39,22 +39,12 @@
 ---@field OmitHost boolean OmitHost indicates the URL has an empty host (authority). When set, the String method will not include the host when it is empty.
 local URL = {}
 
----@param rawURL string
----@return URL
----@return any
-function Parse(rawURL) end
-
----@param rawURL string
----@return URL
----@return any
-function ParseRequestURI(rawURL) end
-
 ---@param b integer[]
 ---@return integer[]
 ---@return any
 function URL:AppendBinary(b) end
 
----@return URL
+---@return url.URL
 function URL:Clone() end
 
 ---@return string
@@ -70,7 +60,7 @@ function URL:Hostname() end
 function URL:IsAbs() end
 
 ---@param ... string
----@return URL
+---@return url.URL
 function URL:JoinPath(...) end
 
 ---@return integer[] text
@@ -78,14 +68,14 @@ function URL:JoinPath(...) end
 function URL:MarshalBinary() end
 
 ---@param ref string
----@return URL
+---@return url.URL|nil
 ---@return any
 function URL:Parse(ref) end
 
 ---@return string
 function URL:Port() end
 
----@return Values
+---@return url.Values
 function URL:Query() end
 
 ---@return string
@@ -94,8 +84,8 @@ function URL:Redacted() end
 ---@return string
 function URL:RequestURI() end
 
----@param ref URL
----@return URL
+---@param ref url.URL
+---@return url.URL
 function URL:ResolveReference(ref) end
 
 ---@return string

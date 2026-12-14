@@ -269,7 +269,7 @@ function http.Client:Post(url, contentType, body) end
 --- To make a request with a specified [context.Context], use [NewRequestWithContext]
 --- and DefaultClient.Do.
 ---@param url string
----@param data Values
+---@param data url.Values
 ---@return http.Response resp
 ---@return any err
 function http.PostForm(url, data) end
@@ -289,7 +289,7 @@ function http.PostForm(url, data) end
 --- To make a request with a specified context.Context, use [NewRequestWithContext]
 --- and Client.Do.
 ---@param url string
----@param data Values
+---@param data url.Values
 ---@return http.Response resp
 ---@return any err
 function http.Client:PostForm(url, data) end
@@ -992,14 +992,14 @@ function http.Pusher:Push(target, opts) end
 --- SetCookies handles the receipt of the cookies in a reply for the
 --- given URL.  It may or may not choose to save the cookies, depending
 --- on the jar's policy and implementation.
----@param u URL
+---@param u url.URL
 ---@param cookies http.Cookie[]
 function http.CookieJar:SetCookies(u, cookies) end
 
 --- Cookies returns the cookies to send in a request for the given URL.
 --- It is up to the implementation to honor the standard cookie use
 --- restrictions such as in RFC 6265.
----@param u URL
+---@param u url.URL
 ---@return http.Cookie[]
 function http.CookieJar:Cookies(u) end
 
@@ -1080,7 +1080,7 @@ function http.ProtocolError:Is(err) end
 --- documentation for [Request.Write] and [RoundTripper].
 ---@class http.Request
 ---@field Method string Method specifies the HTTP method (GET, POST, PUT, etc.). For client requests, an empty string means GET.
----@field URL URL URL specifies either the URI being requested (for server requests) or the URL to access (for client requests). For server requests, the URL is parsed from the URI supplied on the Request-Line as stored in RequestURI. For most requests, fields other than Path and RawQuery will be empty. (See RFC 7230, Section 5.3) For client requests, the URL's Host specifies the server to connect to, while the Request's Host field optionally specifies the Host header value to send in the HTTP request.
+---@field URL url.URL URL specifies either the URI being requested (for server requests) or the URL to access (for client requests). For server requests, the URL is parsed from the URI supplied on the Request-Line as stored in RequestURI. For most requests, fields other than Path and RawQuery will be empty. (See RFC 7230, Section 5.3) For client requests, the URL's Host specifies the server to connect to, while the Request's Host field optionally specifies the Host header value to send in the HTTP request.
 ---@field Proto string The protocol version for incoming server requests. For client requests, these fields are ignored. The HTTP client code always uses either HTTP/1.1 or HTTP/2. See the docs on Transport for details.
 ---@field ProtoMajor integer 1
 ---@field ProtoMinor integer 0
@@ -1091,8 +1091,8 @@ function http.ProtocolError:Is(err) end
 ---@field TransferEncoding string[] TransferEncoding lists the transfer encodings from outermost to innermost. An empty list denotes the "identity" encoding. TransferEncoding can usually be ignored; chunked encoding is automatically added and removed as necessary when sending and receiving requests.
 ---@field Close boolean Close indicates whether to close the connection after replying to this request (for servers) or after sending this request and reading its response (for clients). For server requests, the HTTP server handles this automatically and this field is not needed by Handlers. For client requests, setting this field prevents re-use of TCP connections between requests to the same hosts, as if Transport.DisableKeepAlives were set.
 ---@field Host string For server requests, Host specifies the host on which the URL is sought. For HTTP/1 (per RFC 7230, section 5.4), this is either the value of the "Host" header or the host name given in the URL itself. For HTTP/2, it is the value of the ":authority" pseudo-header field. It may be of the form "host:port". For international domain names, Host may be in Punycode or Unicode form. Use golang.org/x/net/idna to convert it to either format if needed. To prevent DNS rebinding attacks, server Handlers should validate that the Host header has a value for which the Handler considers itself authoritative. The included ServeMux supports patterns registered to particular host names and thus protects its registered Handlers. For client requests, Host optionally overrides the Host header to send. If empty, the Request.Write method uses the value of URL.Host. Host may contain an international domain name.
----@field Form Values Form contains the parsed form data, including both the URL field's query parameters and the PATCH, POST, or PUT form data. This field is only available after ParseForm is called. The HTTP client ignores Form and uses Body instead.
----@field PostForm Values PostForm contains the parsed form data from PATCH, POST or PUT body parameters. This field is only available after ParseForm is called. The HTTP client ignores PostForm and uses Body instead.
+---@field Form url.Values Form contains the parsed form data, including both the URL field's query parameters and the PATCH, POST, or PUT form data. This field is only available after ParseForm is called. The HTTP client ignores Form and uses Body instead.
+---@field PostForm url.Values PostForm contains the parsed form data from PATCH, POST or PUT body parameters. This field is only available after ParseForm is called. The HTTP client ignores PostForm and uses Body instead.
 ---@field MultipartForm Form MultipartForm is the parsed multipart form, including file uploads. This field is only available after ParseMultipartForm is called. The HTTP client ignores MultipartForm and uses Body instead.
 ---@field Trailer http.Header Trailer specifies additional headers that are sent after the request body. For server requests, the Trailer map initially contains only the trailer keys, with nil values. (The client declares which trailers it will later send.) While the handler is reading from Body, it must not reference Trailer. After reading from Body returns EOF, Trailer can be read again and will contain non-nil values, if they were sent by the client. For client requests, Trailer must be initialized to a map containing the trailer keys to later send. The values may be nil or their final values. The ContentLength must be 0 or -1, to send a chunked request. After the HTTP request is sent the map values can be updated while the request body is read. Once the body returns EOF, the caller must not mutate Trailer. Writing a request whose Trailer contains a key with invalid bytes (such as CR or LF), or such a value present when Write begins, returns an error. Few HTTP clients, servers, or proxies support HTTP trailers.
 ---@field RemoteAddr string RemoteAddr allows HTTP servers and other software to record the network address that sent the request, usually for logging. This field is not filled in by ReadRequest and has no defined format. The HTTP server in this package sets RemoteAddr to an "IP:port" address before invoking a handler. This field is ignored by the HTTP client.
@@ -1449,7 +1449,7 @@ function http.Response:Cookies() end
 --- if present. Relative redirects are resolved relative to
 --- [Response.Request]. [ErrNoLocation] is returned if no
 --- Location header is present.
----@return URL
+---@return url.URL
 ---@return any
 function http.Response:Location() end
 
@@ -2698,8 +2698,8 @@ http.DefaultMaxIdleConnsPerHost = 2
 --- value is a zero-length slice, the request is treated as idempotent but the
 --- header is not sent on the wire.
 ---@class http.Transport
----@field Proxy fun(arg1: http.Request):(URL, any) Proxy specifies a function to return a proxy for a given Request. If the function returns a non-nil error, the request is aborted with the provided error. The proxy type is determined by the URL scheme. "http", "https", "socks5", and "socks5h" are supported. If the scheme is empty, "http" is assumed. "socks5" is treated the same as "socks5h". If the proxy URL contains a userinfo subcomponent, the proxy request will pass the username and password in a Proxy-Authorization header. If Proxy is nil or returns a nil *URL, no proxy is used.
----@field OnProxyConnectResponse fun(ctx: Context, proxyURL: URL, connectReq: http.Request, connectRes: http.Response): any OnProxyConnectResponse is called when the Transport gets an HTTP response from a proxy for a CONNECT request. It's called before the check for a 200 OK response. If it returns an error, the request fails with that error.
+---@field Proxy fun(arg1: http.Request):(url.URL, any) Proxy specifies a function to return a proxy for a given Request. If the function returns a non-nil error, the request is aborted with the provided error. The proxy type is determined by the URL scheme. "http", "https", "socks5", and "socks5h" are supported. If the scheme is empty, "http" is assumed. "socks5" is treated the same as "socks5h". If the proxy URL contains a userinfo subcomponent, the proxy request will pass the username and password in a Proxy-Authorization header. If Proxy is nil or returns a nil *URL, no proxy is used.
+---@field OnProxyConnectResponse fun(ctx: Context, proxyURL: url.URL, connectReq: http.Request, connectRes: http.Response): any OnProxyConnectResponse is called when the Transport gets an HTTP response from a proxy for a CONNECT request. It's called before the check for a 200 OK response. If it returns an error, the request fails with that error.
 ---@field DialContext fun(ctx: Context, network: string, addr: string):(Conn, any) DialContext specifies the dial function for creating unencrypted TCP connections. If DialContext is nil (and the deprecated Dial below is also nil), then the transport dials using package net. DialContext runs concurrently with calls to RoundTrip. A RoundTrip call that initiates a dial may end up using a connection dialed previously when the earlier connection becomes idle before the later DialContext completes.
 ---@field Dial fun(network: string, addr: string):(Conn, any) Dial specifies the dial function for creating unencrypted TCP connections. Dial runs concurrently with calls to RoundTrip. A RoundTrip call that initiates a dial may end up using a connection dialed previously when the earlier connection becomes idle before the later Dial completes. Deprecated: Use DialContext instead, which allows the transport to cancel dials as soon as they are no longer needed. If both are set, DialContext takes priority.
 ---@field DialTLSContext fun(ctx: Context, network: string, addr: string):(Conn, any) DialTLSContext specifies an optional dial function for creating TLS connections for non-proxied HTTPS requests. If DialTLSContext is nil (and the deprecated DialTLS below is also nil), DialContext and TLSClientConfig are used. If DialTLSContext is set, the Dial and DialContext hooks are not used for HTTPS requests and the TLSClientConfig and TLSHandshakeTimeout are ignored. The returned net.Conn is assumed to already be past the TLS handshake. To support ALPN protocol negotiation, the returned net.Conn should be a *tls.Conn or implement the same ConnectionState method as *tls.Conn.
@@ -2716,7 +2716,7 @@ http.DefaultMaxIdleConnsPerHost = 2
 ---@field ExpectContinueTimeout time.Duration ExpectContinueTimeout, if non-zero, specifies the amount of time to wait for a server's first response headers after fully writing the request headers if the request has an "Expect: 100-continue" header. Zero means no timeout and causes the body to be sent immediately, without waiting for the server to approve. This time does not include the time to send the request header.
 ---@field TLSNextProto table<string,fun(authority: string, c: Conn): http.RoundTripper> TLSNextProto specifies how the Transport switches to an alternate protocol (such as HTTP/2) after a TLS ALPN protocol negotiation. If Transport dials a TLS connection with a non-empty protocol name and TLSNextProto contains a map entry for that key (such as "h2"), then the func is called with the request's authority (such as "example.com" or "example.com:1234") and the TLS connection. The function must return a RoundTripper that then handles the request. If TLSNextProto is not nil, HTTP/2 support is not enabled automatically. Historically, TLSNextProto was used to disable HTTP/2 support. The Transport.Protocols field now provides a simpler way to do this.
 ---@field ProxyConnectHeader http.Header ProxyConnectHeader optionally specifies headers to send to proxies during CONNECT requests. To set the header dynamically, see GetProxyConnectHeader.
----@field GetProxyConnectHeader fun(ctx: Context, proxyURL: URL, target: string):(http.Header, any) GetProxyConnectHeader optionally specifies a func to return headers to send to proxyURL during a CONNECT request to the ip:port target. If it returns an error, the Transport's RoundTrip fails with that error. It can return (nil, nil) to not add headers. If GetProxyConnectHeader is non-nil, ProxyConnectHeader is ignored.
+---@field GetProxyConnectHeader fun(ctx: Context, proxyURL: url.URL, target: string):(http.Header, any) GetProxyConnectHeader optionally specifies a func to return headers to send to proxyURL during a CONNECT request to the ip:port target. If it returns an error, the Transport's RoundTrip fails with that error. It can return (nil, nil) to not add headers. If GetProxyConnectHeader is non-nil, ProxyConnectHeader is ignored.
 ---@field MaxResponseHeaderBytes integer MaxResponseHeaderBytes specifies a limit on how many response bytes are allowed in the server's response header. Zero means to use a default limit.
 ---@field WriteBufferSize integer WriteBufferSize specifies the size of the write buffer used when writing to the transport. If zero, a default (currently 4KB) is used.
 ---@field ReadBufferSize integer ReadBufferSize specifies the size of the read buffer used when reading from the transport. If zero, a default (currently 4KB) is used.
@@ -2745,14 +2745,14 @@ function http.Transport:Clone() end
 --- As a special case, if req.URL.Host is "localhost" (with or without
 --- a port number), then a nil URL and nil error will be returned.
 ---@param req http.Request
----@return URL
+---@return url.URL
 ---@return any
 function http.ProxyFromEnvironment(req) end
 
 --- ProxyURL returns a proxy function (for use in a [Transport])
 --- that always returns the same URL.
----@param fixedURL URL
----@return fun(arg1: http.Request):(URL, any)
+---@param fixedURL url.URL
+---@return fun(arg1: http.Request):(url.URL, any)
 function http.ProxyURL(fixedURL) end
 
 --- RegisterProtocol registers a new protocol with scheme.
