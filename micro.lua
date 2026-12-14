@@ -147,10 +147,31 @@ function micro.After(t, f) end
 
 ---@param module string
 ---@return any
+---@overload fun(module: "micro"): Micro
 ---@overload fun(module: "micro/config"): MicroConfig
 ---@overload fun(module: "micro/shell"): MicroShell
 ---@overload fun(module: "micro/buffer"): MicroBuffer
 ---@overload fun(module: "micro/util"): MicroUtil
----@overload fun(module: "time"): TimePackage
----@overload fun(module: "regexp"): RegexpPackage
+---@overload fun(module: "archive/zip"): zip
+---@overload fun(module: "errors"): errors
+---@overload fun(module: "fmt"): fmt
+---@overload fun(module: "humanize"): humanize
+---@overload fun(module: "io"): io
+---@overload fun(module: "io/ioutil"): ioutil
+---@overload fun(module: "ioutil"): ioutil
+---@overload fun(module: "math"): math
+---@overload fun(module: "math/rand"): rand
+---@overload fun(module: "net"): net
+---@overload fun(module: "net/http"): http
+---@overload fun(module: "http"): http
+---@overload fun(module: "os"): os
+---@overload fun(module: "path"): path
+---@overload fun(module: "path/filepath"): filepath
+---@overload fun(module: "filepath"): filepath
+---@overload fun(module: "regexp"): regexp
+---@overload fun(module: "runtime"): runtime
+---@overload fun(module: "strings"): strings
+---@overload fun(module: "time"): time
+---@overload fun(module: "unicode/utf8"): utf8
+---@overload fun(module: "utf8"): utf8
 function import(module) end
