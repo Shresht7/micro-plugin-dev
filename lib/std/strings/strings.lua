@@ -63,7 +63,7 @@ function Builder:WriteString(s) end
 --- [io.RuneReader], [io.RuneScanner], [io.Seeker], and [io.WriterTo] interfaces by reading
 --- from a string.
 --- The zero value for Reader operates like a Reader of an empty string.
----@class strings.Reader
+---@class strings.Reader: io.Reader
 local Reader = {}
 
 --- Len returns the number of bytes of the unread portion of the

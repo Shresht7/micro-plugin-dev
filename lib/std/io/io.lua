@@ -8,7 +8,6 @@ io.Writer = {}
 io.Closer = {}
 io.Seeker = {}
 io.ReadWriter = {}
-io.ReadCloser = {}
 io.WriteCloser = {}
 io.ReadWriteCloser = {}
 io.ReadSeeker = {}
@@ -143,15 +142,16 @@ function io.ReadWriter:Read(p) end
 function io.ReadWriter:Write(p) end
 
 --- ReadCloser is the interface that groups the basic Read and Close methods.
----@class io.ReadCloser
+---@class io.ReadCloser: io.Reader
+local ReadCloser = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadCloser:Read(p) end
+function ReadCloser:Read(p) end
 
 ---@return any
-function io.ReadCloser:Close() end
+function ReadCloser:Close() end
 
 --- WriteCloser is the interface that groups the basic Write and Close methods.
 ---@class io.WriteCloser

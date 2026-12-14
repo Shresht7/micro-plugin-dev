@@ -1,32 +1,61 @@
 ---@meta
 
 ---@class http
-http = {}
+local HttpPackage = {}
+http = HttpPackage
 
+-- Keep Go type definitions and unbound package members separate from Micro's import.
+local http = {}
+
+---@class http.Client
 http.Client = {}
+---@class http.RoundTripper
 http.RoundTripper = {}
+---@class http.ClientConn
 http.ClientConn = {}
+---@class http.Cookie
 http.Cookie = {}
+---@class http.CrossOriginProtection
 http.CrossOriginProtection = {}
+---@class http.FileSystem
 http.FileSystem = {}
+---@class http.File
 http.File = {}
+---@class http.Protocols
 http.Protocols = {}
+---@class http.PushOptions
 http.PushOptions = {}
+---@class http.Pusher
 http.Pusher = {}
+---@class http.HTTP2Config
 http.HTTP2Config = {}
+---@class http.CookieJar
 http.CookieJar = {}
+---@class http.ProtocolError
 http.ProtocolError = {}
+---@class http.Request
 http.Request = {}
+---@class http.MaxBytesError
 http.MaxBytesError = {}
+---@class http.Response
 http.Response = {}
+---@class http.ResponseController
 http.ResponseController = {}
+---@class http.Handler
 http.Handler = {}
+---@class http.ResponseWriter
 http.ResponseWriter = {}
+---@class http.Flusher
 http.Flusher = {}
+---@class http.Hijacker
 http.Hijacker = {}
+---@class http.CloseNotifier
 http.CloseNotifier = {}
+---@class http.ServeMux
 http.ServeMux = {}
+---@class http.Server
 http.Server = {}
+---@class http.Transport
 http.Transport = {}
 
 --- A Client is an HTTP client. Its zero value ([DefaultClient]) is a
@@ -118,15 +147,11 @@ function http.RoundTripper:RoundTrip(arg1) end
 ---
 --- Get is a wrapper around DefaultClient.Get.
 ---
---- To make a request with custom headers, use [NewRequest] and
---- DefaultClient.Do.
----
---- To make a request with a specified context.Context, use [NewRequestWithContext]
---- and DefaultClient.Do.
+--- Micro exposes only `Get` and `Post` from this package.
 ---@param url string
----@return http.Response resp
+---@return http.Response|nil resp
 ---@return any err
-function http.Get(url) end
+function HttpPackage.Get(url) end
 
 --- Get issues a GET to the specified URL. If the response is one of the
 --- following redirect codes, Get follows the redirect after calling the
@@ -217,19 +242,15 @@ function http.Client:Do(req) end
 ---
 --- Post is a wrapper around DefaultClient.Post.
 ---
---- To set custom headers, use [NewRequest] and DefaultClient.Do.
----
 --- See the [Client.Do] method documentation for details on how redirects
 --- are handled.
----
---- To make a request with a specified context.Context, use [NewRequestWithContext]
---- and DefaultClient.Do.
+--- Micro exposes only `Get` and `Post` from this package.
 ---@param url string
 ---@param contentType string
----@param body Reader
----@return http.Response resp
+---@param body io.Reader|nil
+---@return http.Response|nil resp
 ---@return any err
-function http.Post(url, contentType, body) end
+function HttpPackage.Post(url, contentType, body) end
 
 --- Post issues a POST to the specified URL.
 ---
@@ -247,7 +268,7 @@ function http.Post(url, contentType, body) end
 --- are handled.
 ---@param url string
 ---@param contentType string
----@param body Reader
+---@param body io.Reader|nil
 ---@return http.Response resp
 ---@return any err
 function http.Client:Post(url, contentType, body) end
@@ -617,7 +638,7 @@ function http.NewFileTransport(fs) end
 --- 	c := &http.Client{Transport: t}
 --- 	res, err := c.Get("file:///etc/passwd")
 --- 	...
----@param fsys FS
+---@param fsys fs.FS
 ---@return http.RoundTripper
 function http.NewFileTransportFS(fsys) end
 
@@ -638,13 +659,6 @@ function http.NewFileTransportFS(fsys) end
 ---
 --- An empty Dir is treated as ".".
 ---@alias http.Dir string
-
---- Open implements [FileSystem] using [os.Open], opening files for reading rooted
---- and relative to the directory d.
----@param name string
----@return http.File
----@return any
-function http.Dir:Open(name) end
 
 --- A FileSystem implements access to a collection of named files.
 --- The elements in a file path are separated by slash ('/', U+002F)
@@ -667,11 +681,11 @@ function http.FileSystem:Open(name) end
 ---@class http.File
 
 ---@param count integer
----@return FileInfo[]
+---@return os.FileInfo[]
 ---@return any
 function http.File:Readdir(count) end
 
----@return FileInfo
+---@return os.FileInfo
 ---@return any
 function http.File:Stat() end
 
@@ -710,7 +724,7 @@ function http.File:Stat() end
 ---@param req http.Request
 ---@param name string
 ---@param modtime time.Time
----@param content ReadSeeker
+---@param content io.ReadSeeker
 function http.ServeContent(w, req, name, modtime, content) end
 
 --- ServeFile replies to the request with the contents of the named
@@ -761,14 +775,14 @@ function http.ServeFile(w, r, name) end
 --- file or directory provided in the name argument is used.
 ---@param w http.ResponseWriter
 ---@param r http.Request
----@param fsys FS
+---@param fsys fs.FS
 ---@param name string
 function http.ServeFileFS(w, r, fsys, name) end
 
 --- FS converts fsys to a [FileSystem] implementation,
 --- for use with [FileServer] and [NewFileTransport].
 --- The files provided by fsys must implement [io.Seeker].
----@param fsys FS
+---@param fsys fs.FS
 ---@return http.FileSystem
 function http.FS(fsys) end
 
@@ -798,7 +812,7 @@ function http.FileServer(root) end
 --- "index.html".
 ---
 --- 	http.Handle("/", http.FileServerFS(fsys))
----@param root FS
+---@param root fs.FS
 ---@return http.Handler
 function http.FileServerFS(root) end
 
@@ -806,7 +820,10 @@ function http.FileServerFS(root) end
 ---
 --- The keys should be in canonical form, as returned by
 --- [CanonicalHeaderKey].
----@alias http.Header table<string,string[]>
+--- Map entries take precedence over methods when their names match.
+---@class http.Header
+---@field [string] string[]
+local Header = {}
 
 --- Add adds the key, value pair to the header.
 --- It appends to any existing values associated with key.
@@ -814,7 +831,7 @@ function http.FileServerFS(root) end
 --- [CanonicalHeaderKey].
 ---@param key string
 ---@param value string
-function http.Header:Add(key, value) end
+function Header:Add(key, value) end
 
 --- Set sets the header entries associated with key to the
 --- single element value. It replaces any existing values
@@ -823,7 +840,7 @@ function http.Header:Add(key, value) end
 --- To use non-canonical keys, assign to the map directly.
 ---@param key string
 ---@param value string
-function http.Header:Set(key, value) end
+function Header:Set(key, value) end
 
 --- Get gets the first value associated with the given key. If
 --- there are no values associated with the key, Get returns "".
@@ -833,7 +850,7 @@ function http.Header:Set(key, value) end
 --- access the map directly.
 ---@param key string
 ---@return string
-function http.Header:Get(key) end
+function Header:Get(key) end
 
 --- Values returns all values associated with the given key.
 --- It is case insensitive; [textproto.CanonicalMIMEHeaderKey] is
@@ -841,23 +858,23 @@ function http.Header:Get(key) end
 --- keys, access the map directly.
 --- The returned slice is not a copy.
 ---@param key string
----@return string[]
-function http.Header:Values(key) end
+---@return string[]|nil
+function Header:Values(key) end
 
 --- Del deletes the values associated with key.
 --- The key is case insensitive; it is canonicalized by
 --- [CanonicalHeaderKey].
 ---@param key string
-function http.Header:Del(key) end
+function Header:Del(key) end
 
 --- Write writes a header in wire format.
----@param w Writer
+---@param w io.Writer
 ---@return any
-function http.Header:Write(w) end
+function Header:Write(w) end
 
 --- Clone returns a copy of h or nil if h is nil.
 ---@return http.Header
-function http.Header:Clone() end
+function Header:Clone() end
 
 --- ParseTime parses a time header (such as the Date: header),
 --- trying each of the three formats allowed by HTTP/1.1:
@@ -870,10 +887,10 @@ function http.ParseTime(text) end
 --- WriteSubset writes a header in wire format.
 --- If exclude is not nil, keys where exclude[key] == true are not written.
 --- Keys are not canonicalized before checking the exclude map.
----@param w Writer
+---@param w io.Writer
 ---@param exclude table<string,boolean>
 ---@return any
-function http.Header:WriteSubset(w, exclude) end
+function Header:WriteSubset(w, exclude) end
 
 --- CanonicalHeaderKey returns the canonical format of the
 --- header key s. The canonicalization converts the first
@@ -1085,19 +1102,19 @@ function http.ProtocolError:Is(err) end
 ---@field ProtoMajor integer 1
 ---@field ProtoMinor integer 0
 ---@field Header http.Header Header contains the request header fields either received by the server or to be sent by the client. If a server received a request with header lines, Host: example.com accept-encoding: gzip, deflate Accept-Language: en-us fOO: Bar foo: two then Header = map[string][]string{ "Accept-Encoding": {"gzip, deflate"}, "Accept-Language": {"en-us"}, "Foo": {"Bar", "two"}, } For incoming requests, the Host header is promoted to the Request.Host field and removed from the Header map. HTTP defines that header names are case-insensitive. The request parser implements this by using CanonicalHeaderKey, making the first character and any characters following a hyphen uppercase and the rest lowercase. For client requests, certain headers such as Content-Length and Connection are automatically written when needed and values in Header may be ignored. See the documentation for the Request.Write method.
----@field Body ReadCloser Body is the request's body. For client requests, a nil body means the request has no body, such as a GET request. The HTTP Client's Transport is responsible for calling the Close method. For server requests, the Request Body is always non-nil but will return EOF immediately when no body is present. The Server will close the request body. The ServeHTTP Handler does not need to. Body must allow Read to be called concurrently with Close. In particular, calling Close should unblock a Read waiting for input.
----@field GetBody fun():(ReadCloser, any) GetBody defines an optional func to return a new copy of Body. It is used for client requests when a redirect requires reading the body more than once. Use of GetBody still requires setting Body. For server requests, it is unused.
+---@field Body io.ReadCloser|nil Body is the request's body. For client requests, a nil body means the request has no body, such as a GET request. The HTTP Client's Transport is responsible for calling the Close method. For server requests, the Request Body is always non-nil but will return EOF immediately when no body is present. The Server will close the request body. The ServeHTTP Handler does not need to. Body must allow Read to be called concurrently with Close. In particular, calling Close should unblock a Read waiting for input.
+---@field GetBody fun():(io.ReadCloser, any) GetBody defines an optional func to return a new copy of Body. It is used for client requests when a redirect requires reading the body more than once. Use of GetBody still requires setting Body. For server requests, it is unused.
 ---@field ContentLength integer ContentLength records the length of the associated content. The value -1 indicates that the length is unknown. Values >= 0 indicate that the given number of bytes may be read from Body. For client requests, a value of 0 with a non-nil Body is also treated as unknown.
 ---@field TransferEncoding string[] TransferEncoding lists the transfer encodings from outermost to innermost. An empty list denotes the "identity" encoding. TransferEncoding can usually be ignored; chunked encoding is automatically added and removed as necessary when sending and receiving requests.
 ---@field Close boolean Close indicates whether to close the connection after replying to this request (for servers) or after sending this request and reading its response (for clients). For server requests, the HTTP server handles this automatically and this field is not needed by Handlers. For client requests, setting this field prevents re-use of TCP connections between requests to the same hosts, as if Transport.DisableKeepAlives were set.
 ---@field Host string For server requests, Host specifies the host on which the URL is sought. For HTTP/1 (per RFC 7230, section 5.4), this is either the value of the "Host" header or the host name given in the URL itself. For HTTP/2, it is the value of the ":authority" pseudo-header field. It may be of the form "host:port". For international domain names, Host may be in Punycode or Unicode form. Use golang.org/x/net/idna to convert it to either format if needed. To prevent DNS rebinding attacks, server Handlers should validate that the Host header has a value for which the Handler considers itself authoritative. The included ServeMux supports patterns registered to particular host names and thus protects its registered Handlers. For client requests, Host optionally overrides the Host header to send. If empty, the Request.Write method uses the value of URL.Host. Host may contain an international domain name.
 ---@field Form url.Values Form contains the parsed form data, including both the URL field's query parameters and the PATCH, POST, or PUT form data. This field is only available after ParseForm is called. The HTTP client ignores Form and uses Body instead.
 ---@field PostForm url.Values PostForm contains the parsed form data from PATCH, POST or PUT body parameters. This field is only available after ParseForm is called. The HTTP client ignores PostForm and uses Body instead.
----@field MultipartForm Form MultipartForm is the parsed multipart form, including file uploads. This field is only available after ParseMultipartForm is called. The HTTP client ignores MultipartForm and uses Body instead.
+---@field MultipartForm multipart.Form|nil MultipartForm is the parsed multipart form, including file uploads. This field is only available after ParseMultipartForm is called. The HTTP client ignores MultipartForm and uses Body instead.
 ---@field Trailer http.Header Trailer specifies additional headers that are sent after the request body. For server requests, the Trailer map initially contains only the trailer keys, with nil values. (The client declares which trailers it will later send.) While the handler is reading from Body, it must not reference Trailer. After reading from Body returns EOF, Trailer can be read again and will contain non-nil values, if they were sent by the client. For client requests, Trailer must be initialized to a map containing the trailer keys to later send. The values may be nil or their final values. The ContentLength must be 0 or -1, to send a chunked request. After the HTTP request is sent the map values can be updated while the request body is read. Once the body returns EOF, the caller must not mutate Trailer. Writing a request whose Trailer contains a key with invalid bytes (such as CR or LF), or such a value present when Write begins, returns an error. Few HTTP clients, servers, or proxies support HTTP trailers.
 ---@field RemoteAddr string RemoteAddr allows HTTP servers and other software to record the network address that sent the request, usually for logging. This field is not filled in by ReadRequest and has no defined format. The HTTP server in this package sets RemoteAddr to an "IP:port" address before invoking a handler. This field is ignored by the HTTP client.
 ---@field RequestURI string RequestURI is the unmodified request-target of the Request-Line (RFC 7230, Section 3.1.1) as sent by the client to a server. Usually the URL field should be used instead. It is an error to set this field in an HTTP client request.
----@field TLS ConnectionState TLS allows HTTP servers and other software to record information about the TLS connection on which the request was received. This field is not filled in by ReadRequest. The HTTP server in this package sets the field for TLS-enabled connections before invoking a handler; otherwise it leaves the field nil. This field is ignored by the HTTP client.
+---@field TLS tls.ConnectionState|nil TLS allows HTTP servers and other software to record information about the TLS connection on which the request was received. This field is not filled in by ReadRequest. The HTTP server in this package sets the field for TLS-enabled connections before invoking a handler; otherwise it leaves the field nil. This field is ignored by the HTTP client.
 ---@field Cancel any Cancel is an optional channel whose closure indicates that the client request should be regarded as canceled. Not all implementations of RoundTripper may support Cancel. For server requests, this field is not applicable. Deprecated: Set the Request's context with NewRequestWithContext instead. If a Request's Cancel field and context are both set, it is undefined whether Cancel is respected.
 ---@field Response http.Response Response is the redirect response which caused this request to be created. This field is only populated during client redirects.
 ---@field Pattern string Pattern is the [ServeMux] pattern that matched the request. It is empty if the request was not matched against a pattern.
@@ -1195,7 +1212,7 @@ function http.Request:Referer() end
 --- multipart/form-data or a multipart/mixed POST request, else returns nil and an error.
 --- Use this function instead of [Request.ParseMultipartForm] to
 --- process the request body as a stream.
----@return Reader
+---@return multipart.Reader|nil
 ---@return any
 function http.Request:MultipartReader() end
 
@@ -1218,7 +1235,7 @@ function http.Request:MultipartReader() end
 --- and Trailer are not used; these are derived from other Request fields.
 --- If the Header does not contain a User-Agent value, Write uses
 --- "Go-http-client/1.1".
----@param w Writer
+---@param w io.Writer
 ---@return any
 function http.Request:Write(w) end
 
@@ -1228,7 +1245,7 @@ function http.Request:Write(w) end
 --- section 5.3 of RFC 7230, including the scheme and host.
 --- In either case, WriteProxy also writes a Host header, using
 --- either r.Host or r.URL.Host.
----@param w Writer
+---@param w io.Writer
 ---@return any
 function http.Request:WriteProxy(w) end
 
@@ -1244,7 +1261,7 @@ function http.ParseHTTPVersion(vers) end
 --- NewRequest wraps [NewRequestWithContext] using [context.Background].
 ---@param method string
 ---@param url string
----@param body Reader
+---@param body io.Reader|nil
 ---@return http.Request
 ---@return any
 function http.NewRequest(method, url, body) end
@@ -1275,7 +1292,7 @@ function http.NewRequest(method, url, body) end
 ---@param ctx Context
 ---@param method string
 ---@param url string
----@param body Reader
+---@param body io.Reader|nil
 ---@return http.Request
 ---@return any
 function http.NewRequestWithContext(ctx, method, url, body) end
@@ -1309,7 +1326,7 @@ function http.Request:SetBasicAuth(username, password) end
 --- specialized applications; most code should use the [Server] to read
 --- requests and handle them via the [Handler] interface. ReadRequest
 --- only supports HTTP/1.x requests. For HTTP/2, use golang.org/x/net/http2.
----@param b Reader
+---@param b bufio.Reader
 ---@return http.Request
 ---@return any
 function http.ReadRequest(b) end
@@ -1325,9 +1342,9 @@ function http.ReadRequest(b) end
 --- it tells the [ResponseWriter] to close the connection after the limit
 --- has been reached.
 ---@param w http.ResponseWriter
----@param r ReadCloser
+---@param r io.ReadCloser
 ---@param n integer
----@return ReadCloser
+---@return io.ReadCloser
 function http.MaxBytesReader(w, r, n) end
 
 --- MaxBytesError is returned by [MaxBytesReader] when its read limit is exceeded.
@@ -1397,8 +1414,8 @@ function http.Request:PostFormValue(key) end
 --- FormFile returns the first file for the provided form key.
 --- FormFile calls [Request.ParseMultipartForm] and [Request.ParseForm] if necessary.
 ---@param key string
----@return File
----@return FileHeader
+---@return multipart.File|nil
+---@return multipart.FileHeader|nil
 ---@return any
 function http.Request:FormFile(key) end
 
@@ -1432,24 +1449,24 @@ function http.Request:SetPathValue(name, value) end
 ---@field ProtoMajor integer e.g. 1
 ---@field ProtoMinor integer e.g. 0
 ---@field Header http.Header Header maps header keys to values. If the response had multiple headers with the same key, they may be concatenated, with comma delimiters. (RFC 7230, section 3.2.2 requires that multiple headers be semantically equivalent to a comma-delimited sequence.) When Header values are duplicated by other fields in this struct (e.g., ContentLength, TransferEncoding, Trailer), the field values are authoritative. Keys in the map are canonicalized (see CanonicalHeaderKey).
----@field Body ReadCloser Body represents the response body. The response body is streamed on demand as the Body field is read. If the network connection fails or the server terminates the response, Body.Read calls return an error. The http Client and Transport guarantee that Body is always non-nil, even on responses without a body or responses with a zero-length body. It is the caller's responsibility to close Body. The default HTTP client's Transport may not reuse HTTP/1.x "keep-alive" TCP connections if the Body is not read to completion and closed; however, manually reading the body to completion should not be needed in most cases, as closing the body will also cause the body to be read to completion asynchronously, up to a conservative limit. The Body is automatically dechunked if the server replied with a "chunked" Transfer-Encoding. As of Go 1.12, the Body will also implement io.Writer on a successful "101 Switching Protocols" response, as used by WebSockets and HTTP/2's "h2c" mode.
+---@field Body io.ReadCloser Body represents the response body. The response body is streamed on demand as the Body field is read. If the network connection fails or the server terminates the response, Body.Read calls return an error. The http Client and Transport guarantee that Body is always non-nil, even on responses without a body or responses with a zero-length body. It is the caller's responsibility to close Body. The default HTTP client's Transport may not reuse HTTP/1.x "keep-alive" TCP connections if the Body is not read to completion and closed; however, manually reading the body to completion should not be needed in most cases, as closing the body will also cause the body to be read to completion asynchronously, up to a conservative limit. The Body is automatically dechunked if the server replied with a "chunked" Transfer-Encoding. As of Go 1.12, the Body will also implement io.Writer on a successful "101 Switching Protocols" response, as used by WebSockets and HTTP/2's "h2c" mode.
 ---@field ContentLength integer ContentLength records the length of the associated content. The value -1 indicates that the length is unknown. Unless Request.Method is "HEAD", values >= 0 indicate that the given number of bytes may be read from Body.
 ---@field TransferEncoding string[] Contains transfer encodings from outer-most to inner-most. Value is nil, means that "identity" encoding is used.
 ---@field Close boolean Close records whether the header directed that the connection be closed after reading Body. The value is advice for clients: neither ReadResponse nor Response.Write ever closes a connection.
 ---@field Uncompressed boolean Uncompressed reports whether the response was sent compressed but was decompressed by the http package. When true, reading from Body yields the uncompressed content instead of the compressed content actually set from the server, ContentLength is set to -1, and the "Content-Length" and "Content-Encoding" fields are deleted from the responseHeader. To get the original response from the server, set Transport.DisableCompression to true.
 ---@field Trailer http.Header Trailer maps trailer keys to values in the same format as Header. The Trailer initially contains only nil values, one for each key specified in the server's "Trailer" header value. Those values are not added to Header. Trailer must not be accessed concurrently with Read calls on the Body. After Body.Read has returned io.EOF, Trailer will contain any trailer values sent by the server.
 ---@field Request http.Request Request is the request that was sent to obtain this Response. Request's Body is nil (having already been consumed). This is only populated for Client requests.
----@field TLS ConnectionState TLS contains information about the TLS connection on which the response was received. It is nil for unencrypted responses. The pointer is shared between responses and should not be modified.
+---@field TLS tls.ConnectionState|nil TLS contains information about the TLS connection on which the response was received. It is nil for unencrypted responses. The pointer is shared between responses and should not be modified.
 
 --- Cookies parses and returns the cookies set in the Set-Cookie headers.
----@return http.Cookie[]
+---@return http.Cookie[]|nil
 function http.Response:Cookies() end
 
 --- Location returns the URL of the response's "Location" header,
 --- if present. Relative redirects are resolved relative to
 --- [Response.Request]. [ErrNoLocation] is returned if no
 --- Location header is present.
----@return url.URL
+---@return url.URL|nil
 ---@return any
 function http.Response:Location() end
 
@@ -1459,7 +1476,7 @@ function http.Response:Location() end
 --- Clients must call resp.Body.Close when finished reading resp.Body.
 --- After that call, clients can inspect resp.Trailer to find key/value
 --- pairs included in the response trailer.
----@param r Reader
+---@param r bufio.Reader
 ---@param req http.Request
 ---@return http.Response
 ---@return any
@@ -1488,7 +1505,7 @@ function http.Response:ProtoAtLeast(major, minor) end
 --- 	Header, values for non-canonical keys will have unpredictable behavior
 ---
 --- The Response Body is closed after it is sent.
----@param w Writer
+---@param w io.Writer
 ---@return any
 function http.Response:Write(w) end
 
@@ -1524,8 +1541,8 @@ function http.ResponseController:Flush() end
 
 --- Hijack lets the caller take over the connection.
 --- See the [Hijacker] interface for details.
----@return Conn
----@return ReadWriter
+---@return net.Conn|nil
+---@return bufio.ReadWriter|nil
 ---@return any
 function http.ResponseController:Hijack() end
 
@@ -1723,8 +1740,8 @@ function http.Flusher:Flush() end
 --- be used. The original Request's Context remains valid and
 --- is not canceled until the Request's ServeHTTP method
 --- returns.
----@return Conn
----@return ReadWriter
+---@return net.Conn|nil
+---@return bufio.ReadWriter|nil
 ---@return any
 function http.Hijacker:Hijack() end
 
@@ -1795,11 +1812,6 @@ http.TimeFormat = "Mon, 02 Jan 2006 15:04:05 GMT"
 --- with the appropriate signature, HandlerFunc(f) is a
 --- [Handler] that calls f.
 ---@alias http.HandlerFunc fun(arg1: http.ResponseWriter, arg2: http.Request)
-
---- ServeHTTP calls f(w, r).
----@param w http.ResponseWriter
----@param r http.Request
-function http.HandlerFunc:ServeHTTP(w, r) end
 
 --- Error replies to the request with the specified error message and HTTP code.
 --- It does not otherwise end the request; the caller should ensure no further
@@ -2064,7 +2076,7 @@ function http.HandleFunc(pattern, handler) end
 --- protocol was negotiated by ALPN.
 ---
 --- Serve always returns a non-nil error.
----@param l Listener
+---@param l net.Listener
 ---@param handler http.Handler
 ---@return any
 function http.Serve(l, handler) end
@@ -2081,7 +2093,7 @@ function http.Serve(l, handler) end
 --- of the server's certificate, any intermediates, and the CA's certificate.
 ---
 --- ServeTLS always returns a non-nil error.
----@param l Listener
+---@param l net.Listener
 ---@param handler http.Handler
 ---@param certFile string
 ---@param keyFile string
@@ -2094,18 +2106,18 @@ function http.ServeTLS(l, handler, certFile, keyFile) end
 ---@field Addr string Addr optionally specifies the TCP address for the server to listen on, in the form "host:port". If empty, ":http" (port 80) is used. The service names are defined in RFC 6335 and assigned by IANA. See net.Dial for details of the address format.
 ---@field Handler http.Handler handler to invoke, http.DefaultServeMux if nil
 ---@field DisableGeneralOptionsHandler boolean DisableGeneralOptionsHandler, if true, passes "OPTIONS *" requests to the Handler, otherwise responds with 200 OK and Content-Length: 0.
----@field TLSConfig Config TLSConfig optionally provides a TLS configuration for use by ServeTLS and ListenAndServeTLS. Note that this value is cloned by ServeTLS and ListenAndServeTLS, so it's not possible to modify the configuration with methods like tls.Config.SetSessionTicketKeys. To use SetSessionTicketKeys, use Server.Serve with a TLS Listener instead.
+---@field TLSConfig tls.Config TLSConfig optionally provides a TLS configuration for use by ServeTLS and ListenAndServeTLS. Note that this value is cloned by ServeTLS and ListenAndServeTLS, so it's not possible to modify the configuration with methods like tls.Config.SetSessionTicketKeys. To use SetSessionTicketKeys, use Server.Serve with a TLS Listener instead.
 ---@field ReadTimeout time.Duration ReadTimeout is the maximum duration for reading the entire request, including the body. A zero or negative value means there will be no timeout. Because ReadTimeout does not let Handlers make per-request decisions on each request body's acceptable deadline or upload rate, most users will prefer to use ReadHeaderTimeout. It is valid to use them both.
 ---@field ReadHeaderTimeout time.Duration ReadHeaderTimeout is the amount of time allowed to read request headers. The connection's read deadline is reset after reading the headers and the Handler can decide what is considered too slow for the body. If zero, the value of ReadTimeout is used. If negative, or if zero and ReadTimeout is zero or negative, there is no timeout.
 ---@field WriteTimeout time.Duration WriteTimeout is the maximum duration before timing out writes of the response. It is reset whenever a new request's header is read. Like ReadTimeout, it does not let Handlers make decisions on a per-request basis. A zero or negative value means there will be no timeout.
 ---@field IdleTimeout time.Duration IdleTimeout is the maximum amount of time to wait for the next request when keep-alives are enabled. If zero, the value of ReadTimeout is used. If negative, or if zero and ReadTimeout is zero or negative, there is no timeout.
 ---@field MaxHeaderBytes integer MaxHeaderBytes controls the maximum number of bytes the server will read parsing the request header's keys and values, including the request line. It does not limit the size of the request body. If zero, DefaultMaxHeaderBytes is used.
 ---@field MaxHeaderValueCount integer MaxHeaderValueCount controls the maximum number of header values that the server is willing to parse from a request. If zero, DefaultMaxHeaderValueCount is used. Comma-separated values in a single header line are counted once, while values sent as multiple header lines are counted multiple times. An exception to this is the Trailer header, whose comma-separated values are counted separately, as each of them is expected to be received later as an individual trailer header line.
----@field TLSNextProto table<string,fun(arg1: http.Server, arg2: Conn, arg3: http.Handler)> TLSNextProto optionally specifies a function to take over ownership of the provided TLS connection when an ALPN protocol upgrade has occurred. The map key is the protocol name negotiated. The Handler argument should be used to handle HTTP requests and will initialize the Request's TLS and RemoteAddr if not already set. The connection is automatically closed when the function returns. If TLSNextProto is not nil, HTTP/2 support is not enabled automatically. Historically, TLSNextProto was used to disable HTTP/2 support. The Server.Protocols field now provides a simpler way to do this.
----@field ConnState fun(arg1: Conn, arg2: http.ConnState) ConnState specifies an optional callback function that is called when a client connection changes state. See the ConnState type and associated constants for details.
----@field ErrorLog Logger ErrorLog specifies an optional logger for errors accepting connections, unexpected behavior from handlers, and underlying FileSystem errors. If nil, logging is done via the log package's standard logger.
----@field BaseContext fun(arg1: Listener): Context BaseContext optionally specifies a function that returns the base context for incoming requests on this server. The provided Listener is the specific Listener that's about to start accepting requests. If BaseContext is nil, the default is context.Background(). If non-nil, it must return a non-nil context.
----@field ConnContext fun(ctx: Context, c: Conn): Context ConnContext optionally specifies a function that modifies the context used for a new connection c. The provided ctx is derived from the base context and has a ServerContextKey value.
+---@field TLSNextProto table<string,fun(arg1: http.Server, arg2: tls.Conn, arg3: http.Handler)> TLSNextProto optionally specifies a function to take over ownership of the provided TLS connection when an ALPN protocol upgrade has occurred. The map key is the protocol name negotiated. The Handler argument should be used to handle HTTP requests and will initialize the Request's TLS and RemoteAddr if not already set. The connection is automatically closed when the function returns. If TLSNextProto is not nil, HTTP/2 support is not enabled automatically. Historically, TLSNextProto was used to disable HTTP/2 support. The Server.Protocols field now provides a simpler way to do this.
+---@field ConnState fun(arg1: net.Conn, arg2: http.ConnState) ConnState specifies an optional callback function that is called when a client connection changes state. See the ConnState type and associated constants for details.
+---@field ErrorLog log.Logger ErrorLog specifies an optional logger for errors accepting connections, unexpected behavior from handlers, and underlying FileSystem errors. If nil, logging is done via the log package's standard logger.
+---@field BaseContext fun(arg1: net.Listener): Context BaseContext optionally specifies a function that returns the base context for incoming requests on this server. The provided Listener is the specific Listener that's about to start accepting requests. If BaseContext is nil, the default is context.Background(). If non-nil, it must return a non-nil context.
+---@field ConnContext fun(ctx: Context, c: net.Conn): Context ConnContext optionally specifies a function that modifies the context used for a new connection c. The provided ctx is derived from the base context and has a ServerContextKey value.
 ---@field HTTP2 http.HTTP2Config HTTP2 configures HTTP/2 connections.
 ---@field Protocols http.Protocols Protocols is the set of protocols accepted by the server. If Protocols includes UnencryptedHTTP2, the server will accept unencrypted HTTP/2 connections. The server can serve both HTTP/1 and unencrypted HTTP/2 on the same address and port. If Protocols is nil, the default is usually HTTP/1 and HTTP/2. If TLSNextProto is non-nil and does not contain an "h2" entry, the default is HTTP/1 only.
 ---@field DisableClientPriority boolean DisableClientPriority specifies whether client-specified priority, as specified in RFC 9218, should be respected or not. This field only takes effect if using HTTP/2, and if no custom write scheduler is defined for the HTTP/2 server. Otherwise, this field is a no-op. If set to true, requests will be served in a round-robin manner, without prioritization.
@@ -2197,9 +2209,6 @@ http.StateHijacked = 3
 ---@type http.ConnState
 http.StateClosed = 4
 
----@return string
-function http.ConnState:String() end
-
 --- AllowQuerySemicolons returns a handler that serves requests by converting any
 --- unescaped semicolons in the URL query to ampersands, and invoking the handler h.
 ---
@@ -2234,7 +2243,7 @@ function http.Server:ListenAndServe() end
 ---
 --- Serve always returns a non-nil error and closes l.
 --- After [Server.Shutdown] or [Server.Close], the returned error is [ErrServerClosed].
----@param l Listener
+---@param l net.Listener
 ---@return any
 function http.Server:Serve(l) end
 
@@ -2252,7 +2261,7 @@ function http.Server:Serve(l) end
 ---
 --- ServeTLS always returns a non-nil error. After [Server.Shutdown] or [Server.Close], the
 --- returned error is [ErrServerClosed].
----@param l Listener
+---@param l net.Listener
 ---@param certFile string
 ---@param keyFile string
 ---@return any
@@ -2700,11 +2709,11 @@ http.DefaultMaxIdleConnsPerHost = 2
 ---@class http.Transport
 ---@field Proxy fun(arg1: http.Request):(url.URL, any) Proxy specifies a function to return a proxy for a given Request. If the function returns a non-nil error, the request is aborted with the provided error. The proxy type is determined by the URL scheme. "http", "https", "socks5", and "socks5h" are supported. If the scheme is empty, "http" is assumed. "socks5" is treated the same as "socks5h". If the proxy URL contains a userinfo subcomponent, the proxy request will pass the username and password in a Proxy-Authorization header. If Proxy is nil or returns a nil *URL, no proxy is used.
 ---@field OnProxyConnectResponse fun(ctx: Context, proxyURL: url.URL, connectReq: http.Request, connectRes: http.Response): any OnProxyConnectResponse is called when the Transport gets an HTTP response from a proxy for a CONNECT request. It's called before the check for a 200 OK response. If it returns an error, the request fails with that error.
----@field DialContext fun(ctx: Context, network: string, addr: string):(Conn, any) DialContext specifies the dial function for creating unencrypted TCP connections. If DialContext is nil (and the deprecated Dial below is also nil), then the transport dials using package net. DialContext runs concurrently with calls to RoundTrip. A RoundTrip call that initiates a dial may end up using a connection dialed previously when the earlier connection becomes idle before the later DialContext completes.
----@field Dial fun(network: string, addr: string):(Conn, any) Dial specifies the dial function for creating unencrypted TCP connections. Dial runs concurrently with calls to RoundTrip. A RoundTrip call that initiates a dial may end up using a connection dialed previously when the earlier connection becomes idle before the later Dial completes. Deprecated: Use DialContext instead, which allows the transport to cancel dials as soon as they are no longer needed. If both are set, DialContext takes priority.
----@field DialTLSContext fun(ctx: Context, network: string, addr: string):(Conn, any) DialTLSContext specifies an optional dial function for creating TLS connections for non-proxied HTTPS requests. If DialTLSContext is nil (and the deprecated DialTLS below is also nil), DialContext and TLSClientConfig are used. If DialTLSContext is set, the Dial and DialContext hooks are not used for HTTPS requests and the TLSClientConfig and TLSHandshakeTimeout are ignored. The returned net.Conn is assumed to already be past the TLS handshake. To support ALPN protocol negotiation, the returned net.Conn should be a *tls.Conn or implement the same ConnectionState method as *tls.Conn.
----@field DialTLS fun(network: string, addr: string):(Conn, any) DialTLS specifies an optional dial function for creating TLS connections for non-proxied HTTPS requests. Deprecated: Use DialTLSContext instead, which allows the transport to cancel dials as soon as they are no longer needed. If both are set, DialTLSContext takes priority.
----@field TLSClientConfig Config TLSClientConfig specifies the TLS configuration to use with tls.Client. If nil, the default configuration is used. If non-nil, HTTP/2 support may not be enabled by default.
+---@field DialContext fun(ctx: Context, network: string, addr: string):(net.Conn, any) DialContext specifies the dial function for creating unencrypted TCP connections. If DialContext is nil (and the deprecated Dial below is also nil), then the transport dials using package net. DialContext runs concurrently with calls to RoundTrip. A RoundTrip call that initiates a dial may end up using a connection dialed previously when the earlier connection becomes idle before the later DialContext completes.
+---@field Dial fun(network: string, addr: string):(net.Conn, any) Dial specifies the dial function for creating unencrypted TCP connections. Dial runs concurrently with calls to RoundTrip. A RoundTrip call that initiates a dial may end up using a connection dialed previously when the earlier connection becomes idle before the later Dial completes. Deprecated: Use DialContext instead, which allows the transport to cancel dials as soon as they are no longer needed. If both are set, DialContext takes priority.
+---@field DialTLSContext fun(ctx: Context, network: string, addr: string):(net.Conn, any) DialTLSContext specifies an optional dial function for creating TLS connections for non-proxied HTTPS requests. If DialTLSContext is nil (and the deprecated DialTLS below is also nil), DialContext and TLSClientConfig are used. If DialTLSContext is set, the Dial and DialContext hooks are not used for HTTPS requests and the TLSClientConfig and TLSHandshakeTimeout are ignored. The returned net.Conn is assumed to already be past the TLS handshake. To support ALPN protocol negotiation, the returned net.Conn should be a *tls.Conn or implement the same ConnectionState method as *tls.Conn.
+---@field DialTLS fun(network: string, addr: string):(net.Conn, any) DialTLS specifies an optional dial function for creating TLS connections for non-proxied HTTPS requests. Deprecated: Use DialTLSContext instead, which allows the transport to cancel dials as soon as they are no longer needed. If both are set, DialTLSContext takes priority.
+---@field TLSClientConfig tls.Config TLSClientConfig specifies the TLS configuration to use with tls.Client. If nil, the default configuration is used. If non-nil, HTTP/2 support may not be enabled by default.
 ---@field TLSHandshakeTimeout time.Duration TLSHandshakeTimeout specifies the maximum amount of time to wait for a TLS handshake. Zero means no timeout.
 ---@field DisableKeepAlives boolean DisableKeepAlives, if true, disables HTTP keep-alives and will only use the connection to the server for a single HTTP request. This is unrelated to the similarly named TCP keep-alives.
 ---@field DisableCompression boolean DisableCompression, if true, prevents the Transport from requesting compression with an "Accept-Encoding: gzip" request header when the Request contains no existing Accept-Encoding value. If the Transport requests gzip on its own and gets a gzipped response, it's transparently decoded in the Response.Body. However, if the user explicitly requested gzip it is not automatically uncompressed.
@@ -2714,7 +2723,7 @@ http.DefaultMaxIdleConnsPerHost = 2
 ---@field IdleConnTimeout time.Duration IdleConnTimeout is the maximum amount of time an idle (keep-alive) connection will remain idle before closing itself. Zero means no limit.
 ---@field ResponseHeaderTimeout time.Duration ResponseHeaderTimeout, if non-zero, specifies the amount of time to wait for a server's response headers after fully writing the request (including its body, if any). This time does not include the time to read the response body.
 ---@field ExpectContinueTimeout time.Duration ExpectContinueTimeout, if non-zero, specifies the amount of time to wait for a server's first response headers after fully writing the request headers if the request has an "Expect: 100-continue" header. Zero means no timeout and causes the body to be sent immediately, without waiting for the server to approve. This time does not include the time to send the request header.
----@field TLSNextProto table<string,fun(authority: string, c: Conn): http.RoundTripper> TLSNextProto specifies how the Transport switches to an alternate protocol (such as HTTP/2) after a TLS ALPN protocol negotiation. If Transport dials a TLS connection with a non-empty protocol name and TLSNextProto contains a map entry for that key (such as "h2"), then the func is called with the request's authority (such as "example.com" or "example.com:1234") and the TLS connection. The function must return a RoundTripper that then handles the request. If TLSNextProto is not nil, HTTP/2 support is not enabled automatically. Historically, TLSNextProto was used to disable HTTP/2 support. The Transport.Protocols field now provides a simpler way to do this.
+---@field TLSNextProto table<string,fun(authority: string, c: tls.Conn): http.RoundTripper> TLSNextProto specifies how the Transport switches to an alternate protocol (such as HTTP/2) after a TLS ALPN protocol negotiation. If Transport dials a TLS connection with a non-empty protocol name and TLSNextProto contains a map entry for that key (such as "h2"), then the func is called with the request's authority (such as "example.com" or "example.com:1234") and the TLS connection. The function must return a RoundTripper that then handles the request. If TLSNextProto is not nil, HTTP/2 support is not enabled automatically. Historically, TLSNextProto was used to disable HTTP/2 support. The Transport.Protocols field now provides a simpler way to do this.
 ---@field ProxyConnectHeader http.Header ProxyConnectHeader optionally specifies headers to send to proxies during CONNECT requests. To set the header dynamically, see GetProxyConnectHeader.
 ---@field GetProxyConnectHeader fun(ctx: Context, proxyURL: url.URL, target: string):(http.Header, any) GetProxyConnectHeader optionally specifies a func to return headers to send to proxyURL during a CONNECT request to the ip:port target. If it returns an error, the Transport's RoundTrip fails with that error. It can return (nil, nil) to not add headers. If GetProxyConnectHeader is non-nil, ProxyConnectHeader is ignored.
 ---@field MaxResponseHeaderBytes integer MaxResponseHeaderBytes specifies a limit on how many response bytes are allowed in the server's response header. Zero means to use a default limit.

@@ -1,37 +1,82 @@
 ---@meta
 
 ---@class net
+---@field ErrWriteToConnected any
+---@field FlagBroadcast net.Flags
+---@field FlagLoopback net.Flags
+---@field FlagMulticast net.Flags
+---@field FlagPointToPoint net.Flags
+---@field FlagUp net.Flags
+---@field IPv4allrouter net.IP
+---@field IPv4allsys net.IP
+---@field IPv4bcast net.IP
+---@field IPv4zero net.IP
+---@field IPv6interfacelocalallnodes net.IP
+---@field IPv6linklocalallnodes net.IP
+---@field IPv6linklocalallrouters net.IP
+---@field IPv6loopback net.IP
+---@field IPv6unspecified net.IP
+---@field IPv6zero net.IP
 net = {}
 
-net.Dialer = {}
-net.ListenConfig = {}
-net.SRV = {}
-net.MX = {}
-net.NS = {}
-net.Interface = {}
-net.IPNet = {}
-net.IPAddr = {}
-net.IPConn = {}
-net.Resolver = {}
-net.Addr = {}
-net.Conn = {}
-net.PacketConn = {}
-net.Listener = {}
-net.Error = {}
-net.OpError = {}
-net.ParseError = {}
-net.AddrError = {}
-net.DNSConfigError = {}
-net.DNSError = {}
-net.TCPAddr = {}
-net.TCPConn = {}
-net.KeepAliveConfig = {}
-net.TCPListener = {}
-net.UDPAddr = {}
-net.UDPConn = {}
-net.UnixAddr = {}
-net.UnixConn = {}
-net.UnixListener = {}
+---@class net.Dialer
+local Dialer = {}
+---@class net.ListenConfig
+local ListenConfig = {}
+---@class net.SRV
+local SRV = {}
+---@class net.MX
+local MX = {}
+---@class net.NS
+local NS = {}
+---@class net.Interface
+local Interface = {}
+---@class net.IPNet
+local IPNet = {}
+---@class net.IPAddr
+local IPAddr = {}
+---@class net.IPConn
+local IPConn = {}
+---@class net.Resolver
+local Resolver = {}
+---@class net.Addr
+local Addr = {}
+---@class net.Conn: io.Reader
+local Conn = {}
+---@class net.PacketConn
+local PacketConn = {}
+---@class net.Listener
+local Listener = {}
+---@class net.Error
+local Error = {}
+---@class net.OpError
+local OpError = {}
+---@class net.ParseError
+local ParseError = {}
+---@class net.AddrError
+local AddrError = {}
+---@class net.DNSConfigError
+local DNSConfigError = {}
+---@class net.DNSError
+local DNSError = {}
+---@class net.TCPAddr
+local TCPAddr = {}
+---@class net.TCPConn
+local TCPConn = {}
+---@class net.KeepAliveConfig
+local KeepAliveConfig = {}
+---@class net.TCPListener
+local TCPListener = {}
+---@class net.UDPAddr
+local UDPAddr = {}
+---@class net.UDPConn
+local UDPConn = {}
+---@class net.UnixAddr
+local UnixAddr = {}
+---@class net.UnixConn
+local UnixConn = {}
+---@class net.UnixListener
+local UnixListener = {}
 
 --- A Dialer contains options for connecting to an address.
 ---
@@ -50,15 +95,15 @@ net.UnixListener = {}
 ---@field KeepAliveConfig net.KeepAliveConfig KeepAliveConfig specifies the keep-alive probe configuration for an active network connection, when supported by the protocol and operating system. If KeepAliveConfig.Enable is true, keep-alive probes are enabled. If KeepAliveConfig.Enable is false and KeepAlive is negative, keep-alive probes are disabled.
 ---@field Resolver net.Resolver Resolver optionally specifies an alternate resolver to use.
 ---@field Cancel any Cancel is an optional channel whose closure indicates that the dial should be canceled. Not all types of dials support cancellation. Deprecated: Use DialContext instead.
----@field Control fun(network: string, address: string, c: RawConn): any If Control is not nil, it is called after creating the network connection but before actually dialing. Network and address parameters passed to Control function are not necessarily the ones passed to Dial. Calling Dial with TCP networks will cause the Control function to be called with "tcp4" or "tcp6", UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6", and other known networks are passed as-is. Control is ignored if ControlContext is not nil.
----@field ControlContext fun(ctx: Context, network: string, address: string, c: RawConn): any If ControlContext is not nil, it is called after creating the network connection but before actually dialing. Network and address parameters passed to ControlContext function are not necessarily the ones passed to Dial. Calling Dial with TCP networks will cause the ControlContext function to be called with "tcp4" or "tcp6", UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6", and other known networks are passed as-is. If ControlContext is not nil, Control is ignored.
+---@field Control fun(network: string, address: string, c: syscall.RawConn): any If Control is not nil, it is called after creating the network connection but before actually dialing. Network and address parameters passed to Control function are not necessarily the ones passed to Dial. Calling Dial with TCP networks will cause the Control function to be called with "tcp4" or "tcp6", UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6", and other known networks are passed as-is. Control is ignored if ControlContext is not nil.
+---@field ControlContext fun(ctx: Context, network: string, address: string, c: syscall.RawConn): any If ControlContext is not nil, it is called after creating the network connection but before actually dialing. Network and address parameters passed to ControlContext function are not necessarily the ones passed to Dial. Calling Dial with TCP networks will cause the ControlContext function to be called with "tcp4" or "tcp6", UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6", and other known networks are passed as-is. If ControlContext is not nil, Control is ignored.
 
 --- MultipathTCP reports whether MPTCP will be used.
 ---
 --- This method doesn't check if MPTCP is supported by the operating
 --- system or not.
 ---@return boolean
-function net.Dialer:MultipathTCP() end
+function Dialer:MultipathTCP() end
 
 --- SetMultipathTCP directs the [Dial] methods to use, or not use, MPTCP,
 --- if supported by the operating system. This method overrides the
@@ -67,7 +112,7 @@ function net.Dialer:MultipathTCP() end
 --- If MPTCP is not available on the host or not supported by the server,
 --- the Dial methods will fall back to TCP.
 ---@param use boolean
-function net.Dialer:SetMultipathTCP(use) end
+function Dialer:SetMultipathTCP(use) end
 
 --- Dial connects to the address on the named network.
 ---
@@ -119,7 +164,7 @@ function net.Dialer:SetMultipathTCP(use) end
 --- For Unix networks, the address must be a file system path.
 ---@param network string
 ---@param address string
----@return net.Conn
+---@return net.Conn|nil
 ---@return any
 function net.Dial(network, address) end
 
@@ -136,7 +181,7 @@ function net.Dial(network, address) end
 ---@param network string
 ---@param address string
 ---@param timeout time.Duration
----@return net.Conn
+---@return net.Conn|nil
 ---@return any
 function net.DialTimeout(network, address, timeout) end
 
@@ -149,9 +194,9 @@ function net.DialTimeout(network, address, timeout) end
 --- [Dialer.DialContext].
 ---@param network string
 ---@param address string
----@return net.Conn
+---@return net.Conn|nil
 ---@return any
-function net.Dialer:Dial(network, address) end
+function Dialer:Dial(network, address) end
 
 --- DialContext connects to the address on the named network using
 --- the provided context.
@@ -174,9 +219,9 @@ function net.Dialer:Dial(network, address) end
 ---@param ctx Context
 ---@param network string
 ---@param address string
----@return net.Conn
+---@return net.Conn|nil
 ---@return any
-function net.Dialer:DialContext(ctx, network, address) end
+function Dialer:DialContext(ctx, network, address) end
 
 --- DialTCP acts like Dial for TCP networks using the provided context.
 ---
@@ -188,11 +233,11 @@ function net.Dialer:DialContext(ctx, network, address) end
 --- The network must be a TCP network name; see func Dial for details.
 ---@param ctx Context
 ---@param network string
----@param laddr AddrPort
----@param raddr AddrPort
----@return net.TCPConn
+---@param laddr netip.AddrPort
+---@param raddr netip.AddrPort
+---@return net.TCPConn|nil
 ---@return any
-function net.Dialer:DialTCP(ctx, network, laddr, raddr) end
+function Dialer:DialTCP(ctx, network, laddr, raddr) end
 
 --- DialUDP acts like Dial for UDP networks using the provided context.
 ---
@@ -204,11 +249,11 @@ function net.Dialer:DialTCP(ctx, network, laddr, raddr) end
 --- The network must be a UDP network name; see func Dial for details.
 ---@param ctx Context
 ---@param network string
----@param laddr AddrPort
----@param raddr AddrPort
----@return net.UDPConn
+---@param laddr netip.AddrPort
+---@param raddr netip.AddrPort
+---@return net.UDPConn|nil
 ---@return any
-function net.Dialer:DialUDP(ctx, network, laddr, raddr) end
+function Dialer:DialUDP(ctx, network, laddr, raddr) end
 
 --- DialIP acts like Dial for IP networks using the provided context.
 ---
@@ -220,11 +265,11 @@ function net.Dialer:DialUDP(ctx, network, laddr, raddr) end
 --- The network must be an IP network name; see func Dial for details.
 ---@param ctx Context
 ---@param network string
----@param laddr Addr
----@param raddr Addr
----@return net.IPConn
+---@param laddr netip.Addr
+---@param raddr netip.Addr
+---@return net.IPConn|nil
 ---@return any
-function net.Dialer:DialIP(ctx, network, laddr, raddr) end
+function Dialer:DialIP(ctx, network, laddr, raddr) end
 
 --- DialUnix acts like Dial for Unix networks using the provided context.
 ---
@@ -236,15 +281,15 @@ function net.Dialer:DialIP(ctx, network, laddr, raddr) end
 --- The network must be a Unix network name; see func Dial for details.
 ---@param ctx Context
 ---@param network string
----@param laddr net.UnixAddr
+---@param laddr net.UnixAddr|nil
 ---@param raddr net.UnixAddr
----@return net.UnixConn
+---@return net.UnixConn|nil
 ---@return any
-function net.Dialer:DialUnix(ctx, network, laddr, raddr) end
+function Dialer:DialUnix(ctx, network, laddr, raddr) end
 
 --- ListenConfig contains options for listening to an address.
 ---@class net.ListenConfig
----@field Control fun(network: string, address: string, c: RawConn): any If Control is not nil, it is called after creating the network connection but before binding it to the operating system. Network and address parameters passed to Control function are not necessarily the ones passed to Listen. Calling Listen with TCP networks will cause the Control function to be called with "tcp4" or "tcp6", UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6", and other known networks are passed as-is.
+---@field Control fun(network: string, address: string, c: syscall.RawConn): any If Control is not nil, it is called after creating the network connection but before binding it to the operating system. Network and address parameters passed to Control function are not necessarily the ones passed to Listen. Calling Listen with TCP networks will cause the Control function to be called with "tcp4" or "tcp6", UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6", and other known networks are passed as-is.
 ---@field KeepAlive time.Duration KeepAlive specifies the keep-alive period for network connections accepted by this listener. KeepAlive is ignored if KeepAliveConfig.Enable is true. If zero, keep-alive are enabled if supported by the protocol and operating system. Network protocols or operating systems that do not support keep-alive ignore this field. If negative, keep-alive are disabled.
 ---@field KeepAliveConfig net.KeepAliveConfig KeepAliveConfig specifies the keep-alive probe configuration for an active network connection, when supported by the protocol and operating system. If KeepAliveConfig.Enable is true, keep-alive probes are enabled. If KeepAliveConfig.Enable is false and KeepAlive is negative, keep-alive probes are disabled.
 
@@ -253,7 +298,7 @@ function net.Dialer:DialUnix(ctx, network, laddr, raddr) end
 --- This method doesn't check if MPTCP is supported by the operating
 --- system or not.
 ---@return boolean
-function net.ListenConfig:MultipathTCP() end
+function ListenConfig:MultipathTCP() end
 
 --- SetMultipathTCP directs the [Listen] method to use, or not use, MPTCP,
 --- if supported by the operating system. This method overrides the
@@ -262,7 +307,7 @@ function net.ListenConfig:MultipathTCP() end
 --- If MPTCP is not available on the host or not supported by the client,
 --- the Listen method will fall back to TCP.
 ---@param use boolean
-function net.ListenConfig:SetMultipathTCP(use) end
+function ListenConfig:SetMultipathTCP(use) end
 
 --- Listen announces on the local network address.
 ---
@@ -274,9 +319,9 @@ function net.ListenConfig:SetMultipathTCP(use) end
 ---@param ctx Context
 ---@param network string
 ---@param address string
----@return net.Listener
+---@return net.Listener|nil
 ---@return any
-function net.ListenConfig:Listen(ctx, network, address) end
+function ListenConfig:Listen(ctx, network, address) end
 
 --- ListenPacket announces on the local network address.
 ---
@@ -288,9 +333,9 @@ function net.ListenConfig:Listen(ctx, network, address) end
 ---@param ctx Context
 ---@param network string
 ---@param address string
----@return net.PacketConn
+---@return net.PacketConn|nil
 ---@return any
-function net.ListenConfig:ListenPacket(ctx, network, address) end
+function ListenConfig:ListenPacket(ctx, network, address) end
 
 --- Listen announces on the local network address.
 ---
@@ -315,7 +360,7 @@ function net.ListenConfig:ListenPacket(ctx, network, address) end
 --- [ListenConfig.Listen].
 ---@param network string
 ---@param address string
----@return net.Listener
+---@return net.Listener|nil
 ---@return any
 function net.Listen(network, address) end
 
@@ -346,7 +391,7 @@ function net.Listen(network, address) end
 --- [ListenConfig.ListenPacket].
 ---@param network string
 ---@param address string
----@return net.PacketConn
+---@return net.PacketConn|nil
 ---@return any
 function net.ListenPacket(network, address) end
 
@@ -370,8 +415,8 @@ function net.ListenPacket(network, address) end
 --- the open file f.
 --- It is the caller's responsibility to close f when finished.
 --- Closing c does not affect f, and closing f does not affect c.
----@param f File
----@return net.Conn c
+---@param f os.File
+---@return net.Conn|nil c
 ---@return any err
 function net.FileConn(f) end
 
@@ -379,8 +424,8 @@ function net.FileConn(f) end
 --- to the open file f.
 --- It is the caller's responsibility to close ln when finished.
 --- Closing ln does not affect f, and closing f does not affect ln.
----@param f File
----@return net.Listener ln
+---@param f os.File
+---@return net.Listener|nil ln
 ---@return any err
 function net.FileListener(f) end
 
@@ -388,8 +433,8 @@ function net.FileListener(f) end
 --- corresponding to the open file f.
 --- It is the caller's responsibility to close f when finished.
 --- Closing c does not affect f, and closing f does not affect c.
----@param f File
----@return net.PacketConn c
+---@param f os.File
+---@return net.PacketConn|nil c
 ---@return any err
 function net.FilePacketConn(f) end
 
@@ -405,20 +450,17 @@ function net.FilePacketConn(f) end
 
 ---@alias net.Flags integer
 
----@return string
-function net.Flags:String() end
-
 --- Addrs returns a list of unicast interface addresses for a specific
 --- interface.
 ---@return net.Addr[]
 ---@return any
-function net.Interface:Addrs() end
+function Interface:Addrs() end
 
 --- MulticastAddrs returns a list of multicast, joined group addresses
 --- for a specific interface.
 ---@return net.Addr[]
 ---@return any
-function net.Interface:MulticastAddrs() end
+function Interface:MulticastAddrs() end
 
 --- Interfaces returns a list of the system's network interfaces.
 ---@return net.Interface[]
@@ -440,13 +482,13 @@ function net.InterfaceAddrs() end
 --- sharing the logical data link; for more precision use
 --- [InterfaceByName].
 ---@param index integer
----@return net.Interface
+---@return net.Interface|nil
 ---@return any
 function net.InterfaceByIndex(index) end
 
 --- InterfaceByName returns the interface specified by name.
 ---@param name string
----@return net.Interface
+---@return net.Interface|nil
 ---@return any
 function net.InterfaceByName(name) end
 
@@ -467,13 +509,17 @@ net.IPv6len = 16
 --- is a semantic property of the address, not just the
 --- length of the byte slice: a 16-byte slice can still
 --- be an IPv4 address.
----@alias net.IP integer[]
+---@class net.IP
+---@field [integer] integer
+local IP = {}
 
 --- An IPMask is a bitmask that can be used to manipulate
 --- IP addresses for IP addressing and routing.
 ---
 --- See type [IPNet] and func [ParseCIDR] for details.
----@alias net.IPMask integer[]
+---@class net.IPMask
+---@field [integer] integer
+local IPMask = {}
 
 --- An IPNet represents an IP network.
 ---@class net.IPNet
@@ -503,17 +549,17 @@ function net.IPv4Mask(a, b, c, d) end
 --- For a mask of this form, CIDRMask is the inverse of [IPMask.Size].
 ---@param ones integer
 ---@param bits integer
----@return net.IPMask
+---@return net.IPMask|nil
 function net.CIDRMask(ones, bits) end
 
 --- IsUnspecified reports whether ip is an unspecified address, either
 --- the IPv4 address "0.0.0.0" or the IPv6 address "::".
 ---@return boolean
-function net.IP:IsUnspecified() end
+function IP:IsUnspecified() end
 
 --- IsLoopback reports whether ip is a loopback address.
 ---@return boolean
-function net.IP:IsLoopback() end
+function IP:IsLoopback() end
 
 --- IsPrivate reports whether ip is a private address, according to
 --- RFC 1918 (IPv4 addresses) and RFC 4193 (IPv6 addresses).
@@ -522,26 +568,26 @@ function net.IP:IsLoopback() end
 --- IsPrivate does not describe a security property of addresses,
 --- and should not be used for access control.
 ---@return boolean
-function net.IP:IsPrivate() end
+function IP:IsPrivate() end
 
 --- IsMulticast reports whether ip is a multicast address.
 ---@return boolean
-function net.IP:IsMulticast() end
+function IP:IsMulticast() end
 
 --- IsInterfaceLocalMulticast reports whether ip is
 --- an interface-local multicast address.
 ---@return boolean
-function net.IP:IsInterfaceLocalMulticast() end
+function IP:IsInterfaceLocalMulticast() end
 
 --- IsLinkLocalMulticast reports whether ip is a link-local
 --- multicast address.
 ---@return boolean
-function net.IP:IsLinkLocalMulticast() end
+function IP:IsLinkLocalMulticast() end
 
 --- IsLinkLocalUnicast reports whether ip is a link-local
 --- unicast address.
 ---@return boolean
-function net.IP:IsLinkLocalUnicast() end
+function IP:IsLinkLocalUnicast() end
 
 --- IsGlobalUnicast reports whether ip is a global unicast
 --- address.
@@ -552,28 +598,28 @@ function net.IP:IsLinkLocalUnicast() end
 --- It returns true even if ip is in IPv4 private address space or
 --- local IPv6 unicast address space.
 ---@return boolean
-function net.IP:IsGlobalUnicast() end
+function IP:IsGlobalUnicast() end
 
 --- To4 converts the IPv4 address ip to a 4-byte representation.
 --- If ip is not an IPv4 address, To4 returns nil.
----@return net.IP
-function net.IP:To4() end
+---@return net.IP|nil
+function IP:To4() end
 
 --- To16 converts the IP address ip to a 16-byte representation.
 --- If ip is not an IP address (it is the wrong length), To16 returns nil.
----@return net.IP
-function net.IP:To16() end
+---@return net.IP|nil
+function IP:To16() end
 
 --- DefaultMask returns the default IP mask for the IP address ip.
 --- Only IPv4 addresses have default masks; DefaultMask returns
 --- nil if ip is not a valid IPv4 address.
----@return net.IPMask
-function net.IP:DefaultMask() end
+---@return net.IPMask|nil
+function IP:DefaultMask() end
 
 --- Mask returns the result of masking the IP address ip with mask.
----@param mask net.IPMask
----@return net.IP
-function net.IP:Mask(mask) end
+---@param mask net.IPMask|integer[]
+---@return net.IP|nil
+function IP:Mask(mask) end
 
 --- String returns the string form of the IP address ip.
 --- It returns one of 4 forms:
@@ -582,7 +628,7 @@ function net.IP:Mask(mask) end
 ---   - IPv6 conforming to RFC 5952 ("2001:db8::1"), if ip is a valid IPv6 address
 ---   - the hexadecimal form of ip, without punctuation, if no other cases apply
 ---@return string
-function net.IP:String() end
+function IP:String() end
 
 --- AppendText implements the [encoding.TextAppender] interface.
 --- The encoding is the same as returned by [IP.String], with one exception:
@@ -590,47 +636,41 @@ function net.IP:String() end
 ---@param b integer[]
 ---@return integer[]
 ---@return any
-function net.IP:AppendText(b) end
+function IP:AppendText(b) end
 
 --- MarshalText implements the [encoding.TextMarshaler] interface.
 --- The encoding is the same as returned by [IP.String], with one exception:
 --- When len(ip) is zero, it returns an empty slice.
 ---@return integer[]
 ---@return any
-function net.IP:MarshalText() end
-
---- UnmarshalText implements the [encoding.TextUnmarshaler] interface.
---- The IP address is expected in a form accepted by [ParseIP].
----@param text integer[]
----@return any
-function net.IP:UnmarshalText(text) end
+function IP:MarshalText() end
 
 --- Equal reports whether ip and x are the same IP address.
 --- An IPv4 address and that same address in IPv6 form are
 --- considered to be equal.
----@param x net.IP
+---@param x net.IP|integer[]
 ---@return boolean
-function net.IP:Equal(x) end
+function IP:Equal(x) end
 
 --- Size returns the number of leading ones and total bits in the mask.
 --- If the mask is not in the canonical form--ones followed by zeros--then
 --- Size returns 0, 0.
 ---@return integer ones
 ---@return integer bits
-function net.IPMask:Size() end
+function IPMask:Size() end
 
 --- String returns the hexadecimal form of m, with no punctuation.
 ---@return string
-function net.IPMask:String() end
+function IPMask:String() end
 
 --- Contains reports whether the network includes ip.
----@param ip net.IP
+---@param ip net.IP|integer[]
 ---@return boolean
-function net.IPNet:Contains(ip) end
+function IPNet:Contains(ip) end
 
 --- Network returns the address's network name, "ip+net".
 ---@return string
-function net.IPNet:Network() end
+function IPNet:Network() end
 
 --- String returns the CIDR notation of n like "192.0.2.0/24"
 --- or "2001:db8::/48" as defined in RFC 4632 and RFC 4291.
@@ -639,7 +679,7 @@ function net.IPNet:Network() end
 --- character and a mask expressed as hexadecimal form with no
 --- punctuation like "198.51.100.0/c000ff00".
 ---@return string
-function net.IPNet:String() end
+function IPNet:String() end
 
 --- ParseIP parses s as an IP address, returning the result.
 --- The string s can be in IPv4 dotted decimal ("192.0.2.1"), IPv6
@@ -648,7 +688,7 @@ function net.IPNet:String() end
 --- ParseIP returns nil. The returned address is always 16 bytes,
 --- IPv4 addresses are returned in IPv4-mapped IPv6 form.
 ---@param s string
----@return net.IP
+---@return net.IP|nil
 function net.ParseIP(s) end
 
 --- ParseCIDR parses s as a CIDR notation IP address and prefix length,
@@ -660,8 +700,8 @@ function net.ParseIP(s) end
 --- For example, ParseCIDR("192.0.2.1/24") returns the IP address
 --- 192.0.2.1 and the network 192.0.2.0/24.
 ---@param s string
----@return net.IP
----@return net.IPNet
+---@return net.IP|nil
+---@return net.IPNet|nil
 ---@return any
 function net.ParseCIDR(s) end
 
@@ -672,10 +712,10 @@ function net.ParseCIDR(s) end
 
 --- Network returns the address's network name, "ip".
 ---@return string
-function net.IPAddr:Network() end
+function IPAddr:Network() end
 
 ---@return string
-function net.IPAddr:String() end
+function IPAddr:String() end
 
 --- ResolveIPAddr returns an address of IP end point.
 ---
@@ -692,7 +732,7 @@ function net.IPAddr:String() end
 --- parameters.
 ---@param network string
 ---@param address string
----@return net.IPAddr
+---@return net.IPAddr|nil
 ---@return any
 function net.ResolveIPAddr(network, address) end
 
@@ -704,56 +744,56 @@ function net.ResolveIPAddr(network, address) end
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.IPConn:Read(b) end
+function IPConn:Read(b) end
 
 --- Write implements the Conn Write method.
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.IPConn:Write(b) end
+function IPConn:Write(b) end
 
 --- Close closes the connection.
 ---@return any
-function net.IPConn:Close() end
+function IPConn:Close() end
 
 --- LocalAddr returns the local network address.
 --- The Addr returned is shared by all invocations of LocalAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.IPConn:LocalAddr() end
+function IPConn:LocalAddr() end
 
 --- RemoteAddr returns the remote network address.
 --- The Addr returned is shared by all invocations of RemoteAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.IPConn:RemoteAddr() end
+function IPConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
 ---@param t time.Time
 ---@return any
-function net.IPConn:SetDeadline(t) end
+function IPConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
 ---@param t time.Time
 ---@return any
-function net.IPConn:SetReadDeadline(t) end
+function IPConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
 ---@param t time.Time
 ---@return any
-function net.IPConn:SetWriteDeadline(t) end
+function IPConn:SetWriteDeadline(t) end
 
 --- SetReadBuffer sets the size of the operating system's
 --- receive buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.IPConn:SetReadBuffer(bytes) end
+function IPConn:SetReadBuffer(bytes) end
 
 --- SetWriteBuffer sets the size of the operating system's
 --- transmit buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.IPConn:SetWriteBuffer(bytes) end
+function IPConn:SetWriteBuffer(bytes) end
 
 --- File returns a copy of the underlying [os.File].
 --- It is the caller's responsibility to close f when finished.
@@ -765,29 +805,29 @@ function net.IPConn:SetWriteBuffer(bytes) end
 ---
 --- On Windows, the returned os.File's file descriptor is not usable
 --- on other processes.
----@return File f
+---@return os.File|nil f
 ---@return any err
-function net.IPConn:File() end
+function IPConn:File() end
 
 --- SyscallConn returns a raw network connection.
 --- This implements the [syscall.Conn] interface.
----@return RawConn
+---@return syscall.RawConn|nil
 ---@return any
-function net.IPConn:SyscallConn() end
+function IPConn:SyscallConn() end
 
 --- ReadFromIP acts like ReadFrom but returns an IPAddr.
 ---@param b integer[]
 ---@return integer
----@return net.IPAddr
+---@return net.IPAddr|nil
 ---@return any
-function net.IPConn:ReadFromIP(b) end
+function IPConn:ReadFromIP(b) end
 
 --- ReadFrom implements the [PacketConn] ReadFrom method.
 ---@param b integer[]
 ---@return integer
----@return net.Addr
+---@return net.Addr|nil
 ---@return any
-function net.IPConn:ReadFrom(b) end
+function IPConn:ReadFrom(b) end
 
 --- ReadMsgIP reads a message from c, copying the payload into b and
 --- the associated out-of-band data into oob. It returns the number of
@@ -801,23 +841,23 @@ function net.IPConn:ReadFrom(b) end
 ---@return integer n
 ---@return integer oobn
 ---@return integer flags
----@return net.IPAddr addr
+---@return net.IPAddr|nil addr
 ---@return any err
-function net.IPConn:ReadMsgIP(b, oob) end
+function IPConn:ReadMsgIP(b, oob) end
 
 --- WriteToIP acts like [IPConn.WriteTo] but takes an [IPAddr].
 ---@param b integer[]
 ---@param addr net.IPAddr
 ---@return integer
 ---@return any
-function net.IPConn:WriteToIP(b, addr) end
+function IPConn:WriteToIP(b, addr) end
 
 --- WriteTo implements the [PacketConn] WriteTo method.
 ---@param b integer[]
 ---@param addr net.Addr
 ---@return integer
 ---@return any
-function net.IPConn:WriteTo(b, addr) end
+function IPConn:WriteTo(b, addr) end
 
 --- WriteMsgIP writes a message to addr via c, copying the payload from
 --- b and the associated out-of-band data from oob. It returns the
@@ -831,7 +871,7 @@ function net.IPConn:WriteTo(b, addr) end
 ---@return integer n
 ---@return integer oobn
 ---@return any err
-function net.IPConn:WriteMsgIP(b, oob, addr) end
+function IPConn:WriteMsgIP(b, oob, addr) end
 
 --- DialIP acts like [Dial] for IP networks.
 ---
@@ -841,9 +881,9 @@ function net.IPConn:WriteMsgIP(b, oob, addr) end
 --- If the IP field of raddr is nil or an unspecified IP address, the
 --- local system is assumed.
 ---@param network string
----@param laddr net.IPAddr
+---@param laddr net.IPAddr|nil
 ---@param raddr net.IPAddr
----@return net.IPConn
+---@return net.IPConn|nil
 ---@return any
 function net.DialIP(network, laddr, raddr) end
 
@@ -856,7 +896,7 @@ function net.DialIP(network, laddr, raddr) end
 --- except multicast IP addresses.
 ---@param network string
 ---@param laddr net.IPAddr
----@return net.IPConn
+---@return net.IPConn|nil
 ---@return any
 function net.ListenIP(network, laddr) end
 
@@ -909,7 +949,7 @@ function net.LookupHost(host) end
 ---@param host string
 ---@return string[] addrs
 ---@return any err
-function net.Resolver:LookupHost(ctx, host) end
+function Resolver:LookupHost(ctx, host) end
 
 --- LookupIP looks up host using the local resolver.
 --- It returns a slice of that host's IPv4 and IPv6 addresses.
@@ -924,7 +964,7 @@ function net.LookupIP(host) end
 ---@param host string
 ---@return net.IPAddr[]
 ---@return any
-function net.Resolver:LookupIPAddr(ctx, host) end
+function Resolver:LookupIPAddr(ctx, host) end
 
 --- LookupIP looks up host for the given network using the local resolver.
 --- It returns a slice of that host's IP addresses of the type specified by
@@ -935,7 +975,7 @@ function net.Resolver:LookupIPAddr(ctx, host) end
 ---@param host string
 ---@return net.IP[]
 ---@return any
-function net.Resolver:LookupIP(ctx, network, host) end
+function Resolver:LookupIP(ctx, network, host) end
 
 --- LookupNetIP looks up host using the local resolver.
 --- It returns a slice of that host's IP addresses of the type specified by
@@ -944,9 +984,9 @@ function net.Resolver:LookupIP(ctx, network, host) end
 ---@param ctx Context
 ---@param network string
 ---@param host string
----@return Addr[]
+---@return netip.Addr[]
 ---@return any
-function net.Resolver:LookupNetIP(ctx, network, host) end
+function Resolver:LookupNetIP(ctx, network, host) end
 
 --- LookupPort looks up the port for the given network and service.
 ---
@@ -966,7 +1006,7 @@ function net.LookupPort(network, service) end
 ---@param service string
 ---@return integer port
 ---@return any err
-function net.Resolver:LookupPort(ctx, network, service) end
+function Resolver:LookupPort(ctx, network, service) end
 
 --- LookupCNAME returns the canonical name for the given host.
 --- Callers that do not care about the canonical name can call
@@ -1006,7 +1046,7 @@ function net.LookupCNAME(host) end
 ---@param host string
 ---@return string
 ---@return any
-function net.Resolver:LookupCNAME(ctx, host) end
+function Resolver:LookupCNAME(ctx, host) end
 
 --- LookupSRV tries to resolve an [SRV] query of the given service,
 --- protocol, and domain name. The proto is "tcp" or "udp".
@@ -1061,7 +1101,7 @@ function net.LookupSRV(service, proto, name) end
 ---@return string
 ---@return net.SRV[]
 ---@return any
-function net.Resolver:LookupSRV(ctx, service, proto, name) end
+function Resolver:LookupSRV(ctx, service, proto, name) end
 
 --- LookupMX returns the DNS MX records for the given domain name sorted by preference.
 ---
@@ -1087,7 +1127,7 @@ function net.LookupMX(name) end
 ---@param name string
 ---@return net.MX[]
 ---@return any
-function net.Resolver:LookupMX(ctx, name) end
+function Resolver:LookupMX(ctx, name) end
 
 --- LookupNS returns the DNS NS records for the given domain name.
 ---
@@ -1113,7 +1153,7 @@ function net.LookupNS(name) end
 ---@param name string
 ---@return net.NS[]
 ---@return any
-function net.Resolver:LookupNS(ctx, name) end
+function Resolver:LookupNS(ctx, name) end
 
 --- LookupTXT returns the DNS TXT records for the given domain name.
 ---
@@ -1135,7 +1175,7 @@ function net.LookupTXT(name) end
 ---@param name string
 ---@return string[]
 ---@return any
-function net.Resolver:LookupTXT(ctx, name) end
+function Resolver:LookupTXT(ctx, name) end
 
 --- LookupAddr performs a reverse lookup for the given address, returning a list
 --- of names mapping to that address.
@@ -1164,13 +1204,15 @@ function net.LookupAddr(addr) end
 ---@param addr string
 ---@return string[]
 ---@return any
-function net.Resolver:LookupAddr(ctx, addr) end
+function Resolver:LookupAddr(ctx, addr) end
 
 --- A HardwareAddr represents a physical hardware address.
----@alias net.HardwareAddr integer[]
+---@class net.HardwareAddr
+---@field [integer] integer
+local HardwareAddr = {}
 
 ---@return string
-function net.HardwareAddr:String() end
+function HardwareAddr:String() end
 
 --- ParseMAC parses s as an IEEE 802 MAC-48, EUI-48, EUI-64, or a 20-octet
 --- IP over InfiniBand link-layer address using one of the following formats:
@@ -1186,7 +1228,7 @@ function net.HardwareAddr:String() end
 --- 	0000.0000.fe80.0000.0000.0000.0200.5e10.0000.0001
 --- 	00005e005301
 ---@param s string
----@return net.HardwareAddr hw
+---@return net.HardwareAddr|nil hw
 ---@return any err
 function net.ParseMAC(s) end
 
@@ -1199,11 +1241,11 @@ function net.ParseMAC(s) end
 
 --- name of the network (for example, "tcp", "udp")
 ---@return string
-function net.Addr:Network() end
+function Addr:Network() end
 
 --- string form of address (for example, "192.0.2.1:25", "[2001:db8::1]:80")
 ---@return string
-function net.Addr:String() end
+function Addr:String() end
 
 --- Conn is a generic stream-oriented network connection.
 ---
@@ -1216,7 +1258,7 @@ function net.Addr:String() end
 ---@param b integer[]
 ---@return integer n
 ---@return any err
-function net.Conn:Read(b) end
+function Conn:Read(b) end
 
 --- Write writes data to the connection.
 --- Write can be made to time out and return an error after a fixed
@@ -1224,22 +1266,22 @@ function net.Conn:Read(b) end
 ---@param b integer[]
 ---@return integer n
 ---@return any err
-function net.Conn:Write(b) end
+function Conn:Write(b) end
 
 --- Close closes the connection.
 --- Any blocked Read or Write operations will be unblocked and return errors.
 --- Close may or may not block until any buffered data is sent;
 --- for TCP connections see [*TCPConn.SetLinger].
 ---@return any
-function net.Conn:Close() end
+function Conn:Close() end
 
 --- LocalAddr returns the local network address, if known.
 ---@return net.Addr
-function net.Conn:LocalAddr() end
+function Conn:LocalAddr() end
 
 --- RemoteAddr returns the remote network address, if known.
 ---@return net.Addr
-function net.Conn:RemoteAddr() end
+function Conn:RemoteAddr() end
 
 --- SetDeadline sets the read and write deadlines associated
 --- with the connection. It is equivalent to calling both
@@ -1264,14 +1306,14 @@ function net.Conn:RemoteAddr() end
 --- A zero value for t means I/O operations will not time out.
 ---@param t time.Time
 ---@return any
-function net.Conn:SetDeadline(t) end
+function Conn:SetDeadline(t) end
 
 --- SetReadDeadline sets the deadline for future Read calls
 --- and any currently-blocked Read call.
 --- A zero value for t means Read will not time out.
 ---@param t time.Time
 ---@return any
-function net.Conn:SetReadDeadline(t) end
+function Conn:SetReadDeadline(t) end
 
 --- SetWriteDeadline sets the deadline for future Write calls
 --- and any currently-blocked Write call.
@@ -1280,7 +1322,7 @@ function net.Conn:SetReadDeadline(t) end
 --- A zero value for t means Write will not time out.
 ---@param t time.Time
 ---@return any
-function net.Conn:SetWriteDeadline(t) end
+function Conn:SetWriteDeadline(t) end
 
 --- PacketConn is a generic packet-oriented network connection.
 ---
@@ -1298,9 +1340,9 @@ function net.Conn:SetWriteDeadline(t) end
 --- fixed time limit; see SetDeadline and SetReadDeadline.
 ---@param p integer[]
 ---@return integer n
----@return net.Addr addr
+---@return net.Addr|nil addr
 ---@return any err
-function net.PacketConn:ReadFrom(p) end
+function PacketConn:ReadFrom(p) end
 
 --- WriteTo writes a packet with payload p to addr.
 --- WriteTo can be made to time out and return an Error after a
@@ -1310,16 +1352,16 @@ function net.PacketConn:ReadFrom(p) end
 ---@param addr net.Addr
 ---@return integer n
 ---@return any err
-function net.PacketConn:WriteTo(p, addr) end
+function PacketConn:WriteTo(p, addr) end
 
 --- Close closes the connection.
 --- Any blocked ReadFrom or WriteTo operations will be unblocked and return errors.
 ---@return any
-function net.PacketConn:Close() end
+function PacketConn:Close() end
 
 --- LocalAddr returns the local network address, if known.
 ---@return net.Addr
-function net.PacketConn:LocalAddr() end
+function PacketConn:LocalAddr() end
 
 --- SetDeadline sets the read and write deadlines associated
 --- with the connection. It is equivalent to calling both
@@ -1344,14 +1386,14 @@ function net.PacketConn:LocalAddr() end
 --- A zero value for t means I/O operations will not time out.
 ---@param t time.Time
 ---@return any
-function net.PacketConn:SetDeadline(t) end
+function PacketConn:SetDeadline(t) end
 
 --- SetReadDeadline sets the deadline for future ReadFrom calls
 --- and any currently-blocked ReadFrom call.
 --- A zero value for t means ReadFrom will not time out.
 ---@param t time.Time
 ---@return any
-function net.PacketConn:SetReadDeadline(t) end
+function PacketConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline sets the deadline for future WriteTo calls
 --- and any currently-blocked WriteTo call.
@@ -1360,7 +1402,7 @@ function net.PacketConn:SetReadDeadline(t) end
 --- A zero value for t means WriteTo will not time out.
 ---@param t time.Time
 ---@return any
-function net.PacketConn:SetWriteDeadline(t) end
+function PacketConn:SetWriteDeadline(t) end
 
 --- A Listener is a generic network listener for stream-oriented protocols.
 ---
@@ -1368,31 +1410,31 @@ function net.PacketConn:SetWriteDeadline(t) end
 ---@class net.Listener
 
 --- Accept waits for and returns the next connection to the listener.
----@return net.Conn
+---@return net.Conn|nil
 ---@return any
-function net.Listener:Accept() end
+function Listener:Accept() end
 
 --- Close closes the listener.
 --- Any blocked Accept operations will be unblocked and return errors.
 ---@return any
-function net.Listener:Close() end
+function Listener:Close() end
 
 --- Addr returns the listener's network address.
 ---@return net.Addr
-function net.Listener:Addr() end
+function Listener:Addr() end
 
 --- An Error represents a network error.
 ---@class net.Error
 
 --- Is the error a timeout?
 ---@return boolean
-function net.Error:Timeout() end
+function Error:Timeout() end
 
 --- Deprecated: Temporary errors are not well-defined.
 --- Most "temporary" errors are timeouts, and the few exceptions are surprising.
 --- Do not use this method.
 ---@return boolean
-function net.Error:Temporary() end
+function Error:Temporary() end
 
 --- OpError is the error type usually returned by functions in the net
 --- package. It describes the operation, network type, and address of
@@ -1405,16 +1447,16 @@ function net.Error:Temporary() end
 ---@field Err any Err is the error that occurred during the operation. The Error method panics if the error is nil.
 
 ---@return any
-function net.OpError:Unwrap() end
+function OpError:Unwrap() end
 
 ---@return string
-function net.OpError:Error() end
+function OpError:Error() end
 
 ---@return boolean
-function net.OpError:Timeout() end
+function OpError:Timeout() end
 
 ---@return boolean
-function net.OpError:Temporary() end
+function OpError:Temporary() end
 
 --- A ParseError is the error type of literal network address parsers.
 ---@class net.ParseError
@@ -1422,48 +1464,30 @@ function net.OpError:Temporary() end
 ---@field Text string Text is the malformed text string.
 
 ---@return string
-function net.ParseError:Error() end
+function ParseError:Error() end
 
 ---@return boolean
-function net.ParseError:Timeout() end
+function ParseError:Timeout() end
 
 ---@return boolean
-function net.ParseError:Temporary() end
+function ParseError:Temporary() end
 
 ---@class net.AddrError
 ---@field Err string
 ---@field Addr string
 
 ---@return string
-function net.AddrError:Error() end
+function AddrError:Error() end
 
 ---@return boolean
-function net.AddrError:Timeout() end
+function AddrError:Timeout() end
 
 ---@return boolean
-function net.AddrError:Temporary() end
+function AddrError:Temporary() end
 
 ---@alias net.UnknownNetworkError string
 
----@return string
-function net.UnknownNetworkError:Error() end
-
----@return boolean
-function net.UnknownNetworkError:Timeout() end
-
----@return boolean
-function net.UnknownNetworkError:Temporary() end
-
 ---@alias net.InvalidAddrError string
-
----@return string
-function net.InvalidAddrError:Error() end
-
----@return boolean
-function net.InvalidAddrError:Timeout() end
-
----@return boolean
-function net.InvalidAddrError:Temporary() end
 
 --- DNSConfigError represents an error reading the machine's DNS configuration.
 --- (No longer used; kept for compatibility.)
@@ -1471,16 +1495,16 @@ function net.InvalidAddrError:Temporary() end
 ---@field Err any
 
 ---@return any
-function net.DNSConfigError:Unwrap() end
+function DNSConfigError:Unwrap() end
 
 ---@return string
-function net.DNSConfigError:Error() end
+function DNSConfigError:Error() end
 
 ---@return boolean
-function net.DNSConfigError:Timeout() end
+function DNSConfigError:Timeout() end
 
 ---@return boolean
-function net.DNSConfigError:Temporary() end
+function DNSConfigError:Temporary() end
 
 --- DNSError represents a DNS lookup error.
 ---@class net.DNSError
@@ -1494,29 +1518,31 @@ function net.DNSConfigError:Temporary() end
 
 --- Unwrap returns e.UnwrapErr.
 ---@return any
-function net.DNSError:Unwrap() end
+function DNSError:Unwrap() end
 
 ---@return string
-function net.DNSError:Error() end
+function DNSError:Error() end
 
 --- Timeout reports whether the DNS lookup is known to have timed out.
 --- This is not always known; a DNS lookup may fail due to a timeout
 --- and return a [DNSError] for which Timeout returns false.
 ---@return boolean
-function net.DNSError:Timeout() end
+function DNSError:Timeout() end
 
 --- Temporary reports whether the DNS error is known to be temporary.
 --- This is not always known; a DNS lookup may fail due to a temporary
 --- error and return a [DNSError] for which Temporary returns false.
 ---@return boolean
-function net.DNSError:Temporary() end
+function DNSError:Temporary() end
 
 --- Buffers contains zero or more runs of bytes to write.
 ---
 --- On certain machines, for certain types of connections, this is
 --- optimized into an OS-specific batch write operation (such as
 --- "writev").
----@alias net.Buffers integer[][]
+---@class net.Buffers
+---@field [integer] integer[]
+local Buffers = {}
 
 --- WriteTo writes contents of the buffers to w.
 ---
@@ -1524,10 +1550,10 @@ function net.DNSError:Temporary() end
 ---
 --- WriteTo modifies the slice v as well as v[i] for 0 <= i < len(v),
 --- but does not modify v[i][j] for any i, j.
----@param w Writer
+---@param w io.Writer
 ---@return integer n
 ---@return any err
-function net.Buffers:WriteTo(w) end
+function Buffers:WriteTo(w) end
 
 --- Read from the buffers.
 ---
@@ -1538,7 +1564,7 @@ function net.Buffers:WriteTo(w) end
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function net.Buffers:Read(p) end
+function Buffers:Read(p) end
 
 --- Pipe creates a synchronous, in-memory, full duplex
 --- network connection; both ends implement the [Conn] interface.
@@ -1560,15 +1586,15 @@ function net.Pipe() end
 --- If a.Port does not fit in a uint16, it's silently truncated.
 ---
 --- If a is nil, a zero value is returned.
----@return AddrPort
-function net.TCPAddr:AddrPort() end
+---@return netip.AddrPort
+function TCPAddr:AddrPort() end
 
 --- Network returns the address's network name, "tcp".
 ---@return string
-function net.TCPAddr:Network() end
+function TCPAddr:Network() end
 
 ---@return string
-function net.TCPAddr:String() end
+function TCPAddr:String() end
 
 --- ResolveTCPAddr returns an address of TCP end point.
 ---
@@ -1587,16 +1613,9 @@ function net.TCPAddr:String() end
 --- parameters.
 ---@param network string
 ---@param address string
----@return net.TCPAddr
+---@return net.TCPAddr|nil
 ---@return any
 function net.ResolveTCPAddr(network, address) end
-
---- TCPAddrFromAddrPort returns addr as a [TCPAddr]. If addr.IsValid() is false,
---- then the returned TCPAddr will contain a nil IP field, indicating an
---- address family-agnostic unspecified address.
----@param addr AddrPort
----@return net.TCPAddr
-function net.TCPAddrFromAddrPort(addr) end
 
 --- TCPConn is an implementation of the [Conn] interface for TCP network
 --- connections.
@@ -1606,56 +1625,56 @@ function net.TCPAddrFromAddrPort(addr) end
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.TCPConn:Read(b) end
+function TCPConn:Read(b) end
 
 --- Write implements the Conn Write method.
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.TCPConn:Write(b) end
+function TCPConn:Write(b) end
 
 --- Close closes the connection.
 ---@return any
-function net.TCPConn:Close() end
+function TCPConn:Close() end
 
 --- LocalAddr returns the local network address.
 --- The Addr returned is shared by all invocations of LocalAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.TCPConn:LocalAddr() end
+function TCPConn:LocalAddr() end
 
 --- RemoteAddr returns the remote network address.
 --- The Addr returned is shared by all invocations of RemoteAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.TCPConn:RemoteAddr() end
+function TCPConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
 ---@param t time.Time
 ---@return any
-function net.TCPConn:SetDeadline(t) end
+function TCPConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
 ---@param t time.Time
 ---@return any
-function net.TCPConn:SetReadDeadline(t) end
+function TCPConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
 ---@param t time.Time
 ---@return any
-function net.TCPConn:SetWriteDeadline(t) end
+function TCPConn:SetWriteDeadline(t) end
 
 --- SetReadBuffer sets the size of the operating system's
 --- receive buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.TCPConn:SetReadBuffer(bytes) end
+function TCPConn:SetReadBuffer(bytes) end
 
 --- SetWriteBuffer sets the size of the operating system's
 --- transmit buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.TCPConn:SetWriteBuffer(bytes) end
+function TCPConn:SetWriteBuffer(bytes) end
 
 --- File returns a copy of the underlying [os.File].
 --- It is the caller's responsibility to close f when finished.
@@ -1667,9 +1686,9 @@ function net.TCPConn:SetWriteBuffer(bytes) end
 ---
 --- On Windows, the returned os.File's file descriptor is not usable
 --- on other processes.
----@return File f
+---@return os.File|nil f
 ---@return any err
-function net.TCPConn:File() end
+function TCPConn:File() end
 
 --- KeepAliveConfig contains TCP keep-alive options.
 ---
@@ -1695,31 +1714,31 @@ function net.TCPConn:File() end
 
 --- SyscallConn returns a raw network connection.
 --- This implements the [syscall.Conn] interface.
----@return RawConn
+---@return syscall.RawConn|nil
 ---@return any
-function net.TCPConn:SyscallConn() end
+function TCPConn:SyscallConn() end
 
 --- ReadFrom implements the [io.ReaderFrom] ReadFrom method.
----@param r Reader
+---@param r io.Reader
 ---@return integer
 ---@return any
-function net.TCPConn:ReadFrom(r) end
+function TCPConn:ReadFrom(r) end
 
 --- WriteTo implements the io.WriterTo WriteTo method.
----@param w Writer
+---@param w io.Writer
 ---@return integer
 ---@return any
-function net.TCPConn:WriteTo(w) end
+function TCPConn:WriteTo(w) end
 
 --- CloseRead shuts down the reading side of the TCP connection.
 --- Most callers should just use Close.
 ---@return any
-function net.TCPConn:CloseRead() end
+function TCPConn:CloseRead() end
 
 --- CloseWrite shuts down the writing side of the TCP connection.
 --- Most callers should just use Close.
 ---@return any
-function net.TCPConn:CloseWrite() end
+function TCPConn:CloseWrite() end
 
 --- SetLinger sets the behavior of Close on a connection which still
 --- has data waiting to be sent or to be acknowledged.
@@ -1737,13 +1756,13 @@ function net.TCPConn:CloseWrite() end
 --- unsent data may be discarded.
 ---@param sec integer
 ---@return any
-function net.TCPConn:SetLinger(sec) end
+function TCPConn:SetLinger(sec) end
 
 --- SetKeepAlive sets whether the operating system should send
 --- keep-alive messages on the connection.
 ---@param keepalive boolean
 ---@return any
-function net.TCPConn:SetKeepAlive(keepalive) end
+function TCPConn:SetKeepAlive(keepalive) end
 
 --- SetKeepAlivePeriod sets the duration the connection needs to
 --- remain idle before TCP starts sending keepalive probes.
@@ -1752,7 +1771,7 @@ function net.TCPConn:SetKeepAlive(keepalive) end
 --- will reset the KeepAliveInterval to the default system value, which is normally 1 second.
 ---@param d time.Duration
 ---@return any
-function net.TCPConn:SetKeepAlivePeriod(d) end
+function TCPConn:SetKeepAlivePeriod(d) end
 
 --- SetNoDelay controls whether the operating system should delay
 --- packet transmission in hopes of sending fewer packets (Nagle's
@@ -1760,7 +1779,7 @@ function net.TCPConn:SetKeepAlivePeriod(d) end
 --- sent as soon as possible after a Write.
 ---@param noDelay boolean
 ---@return any
-function net.TCPConn:SetNoDelay(noDelay) end
+function TCPConn:SetNoDelay(noDelay) end
 
 --- MultipathTCP reports whether the ongoing connection is using MPTCP.
 ---
@@ -1773,7 +1792,7 @@ function net.TCPConn:SetNoDelay(noDelay) end
 --- the results.
 ---@return boolean
 ---@return any
-function net.TCPConn:MultipathTCP() end
+function TCPConn:MultipathTCP() end
 
 --- DialTCP acts like [Dial] for TCP networks.
 ---
@@ -1783,9 +1802,9 @@ function net.TCPConn:MultipathTCP() end
 --- If the IP field of raddr is nil or an unspecified IP address, the
 --- local system is assumed.
 ---@param network string
----@param laddr net.TCPAddr
+---@param laddr net.TCPAddr|nil
 ---@param raddr net.TCPAddr
----@return net.TCPConn
+---@return net.TCPConn|nil
 ---@return any
 function net.DialTCP(network, laddr, raddr) end
 
@@ -1798,38 +1817,38 @@ function net.DialTCP(network, laddr, raddr) end
 ---
 --- The returned RawConn only supports calling Control. Read and
 --- Write return an error.
----@return RawConn
+---@return syscall.RawConn|nil
 ---@return any
-function net.TCPListener:SyscallConn() end
+function TCPListener:SyscallConn() end
 
 --- AcceptTCP accepts the next incoming call and returns the new
 --- connection.
----@return net.TCPConn
+---@return net.TCPConn|nil
 ---@return any
-function net.TCPListener:AcceptTCP() end
+function TCPListener:AcceptTCP() end
 
 --- Accept implements the Accept method in the [Listener] interface; it
 --- waits for the next call and returns a generic [Conn].
----@return net.Conn
+---@return net.Conn|nil
 ---@return any
-function net.TCPListener:Accept() end
+function TCPListener:Accept() end
 
 --- Close stops listening on the TCP address.
 --- Already Accepted connections are not closed.
 ---@return any
-function net.TCPListener:Close() end
+function TCPListener:Close() end
 
 --- Addr returns the listener's network address, a [*TCPAddr].
 --- The Addr returned is shared by all invocations of Addr, so
 --- do not modify it.
 ---@return net.Addr
-function net.TCPListener:Addr() end
+function TCPListener:Addr() end
 
 --- SetDeadline sets the deadline associated with the listener.
 --- A zero time value disables the deadline.
 ---@param t time.Time
 ---@return any
-function net.TCPListener:SetDeadline(t) end
+function TCPListener:SetDeadline(t) end
 
 --- File returns a copy of the underlying [os.File].
 --- It is the caller's responsibility to close f when finished.
@@ -1841,9 +1860,9 @@ function net.TCPListener:SetDeadline(t) end
 ---
 --- On Windows, the returned os.File's file descriptor is not
 --- usable on other processes.
----@return File f
+---@return os.File|nil f
 ---@return any err
-function net.TCPListener:File() end
+function TCPListener:File() end
 
 --- ListenTCP acts like [Listen] for TCP networks.
 ---
@@ -1856,14 +1875,14 @@ function net.TCPListener:File() end
 --- chosen.
 ---@param network string
 ---@param laddr net.TCPAddr
----@return net.TCPListener
+---@return net.TCPListener|nil
 ---@return any
 function net.ListenTCP(network, laddr) end
 
 --- SetKeepAliveConfig configures keep-alive messages sent by the operating system.
 ---@param config net.KeepAliveConfig
 ---@return any
-function net.TCPConn:SetKeepAliveConfig(config) end
+function TCPConn:SetKeepAliveConfig(config) end
 
 --- UDPAddr represents the address of a UDP end point.
 ---@class net.UDPAddr
@@ -1876,15 +1895,15 @@ function net.TCPConn:SetKeepAliveConfig(config) end
 --- If a.Port does not fit in a uint16, it's silently truncated.
 ---
 --- If a is nil, a zero value is returned.
----@return AddrPort
-function net.UDPAddr:AddrPort() end
+---@return netip.AddrPort
+function UDPAddr:AddrPort() end
 
 --- Network returns the address's network name, "udp".
 ---@return string
-function net.UDPAddr:Network() end
+function UDPAddr:Network() end
 
 ---@return string
-function net.UDPAddr:String() end
+function UDPAddr:String() end
 
 --- ResolveUDPAddr returns an address of UDP end point.
 ---
@@ -1903,16 +1922,9 @@ function net.UDPAddr:String() end
 --- parameters.
 ---@param network string
 ---@param address string
----@return net.UDPAddr
+---@return net.UDPAddr|nil
 ---@return any
 function net.ResolveUDPAddr(network, address) end
-
---- UDPAddrFromAddrPort returns addr as a [UDPAddr]. If addr.IsValid() is false,
---- then the returned UDPAddr will contain a nil IP field, indicating an
---- address family-agnostic unspecified address.
----@param addr AddrPort
----@return net.UDPAddr
-function net.UDPAddrFromAddrPort(addr) end
 
 --- UDPConn is the implementation of the [Conn] and [PacketConn] interfaces
 --- for UDP network connections.
@@ -1922,56 +1934,56 @@ function net.UDPAddrFromAddrPort(addr) end
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.UDPConn:Read(b) end
+function UDPConn:Read(b) end
 
 --- Write implements the Conn Write method.
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.UDPConn:Write(b) end
+function UDPConn:Write(b) end
 
 --- Close closes the connection.
 ---@return any
-function net.UDPConn:Close() end
+function UDPConn:Close() end
 
 --- LocalAddr returns the local network address.
 --- The Addr returned is shared by all invocations of LocalAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.UDPConn:LocalAddr() end
+function UDPConn:LocalAddr() end
 
 --- RemoteAddr returns the remote network address.
 --- The Addr returned is shared by all invocations of RemoteAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.UDPConn:RemoteAddr() end
+function UDPConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
 ---@param t time.Time
 ---@return any
-function net.UDPConn:SetDeadline(t) end
+function UDPConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
 ---@param t time.Time
 ---@return any
-function net.UDPConn:SetReadDeadline(t) end
+function UDPConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
 ---@param t time.Time
 ---@return any
-function net.UDPConn:SetWriteDeadline(t) end
+function UDPConn:SetWriteDeadline(t) end
 
 --- SetReadBuffer sets the size of the operating system's
 --- receive buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.UDPConn:SetReadBuffer(bytes) end
+function UDPConn:SetReadBuffer(bytes) end
 
 --- SetWriteBuffer sets the size of the operating system's
 --- transmit buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.UDPConn:SetWriteBuffer(bytes) end
+function UDPConn:SetWriteBuffer(bytes) end
 
 --- File returns a copy of the underlying [os.File].
 --- It is the caller's responsibility to close f when finished.
@@ -1983,29 +1995,29 @@ function net.UDPConn:SetWriteBuffer(bytes) end
 ---
 --- On Windows, the returned os.File's file descriptor is not usable
 --- on other processes.
----@return File f
+---@return os.File|nil f
 ---@return any err
-function net.UDPConn:File() end
+function UDPConn:File() end
 
 --- SyscallConn returns a raw network connection.
 --- This implements the [syscall.Conn] interface.
----@return RawConn
+---@return syscall.RawConn|nil
 ---@return any
-function net.UDPConn:SyscallConn() end
+function UDPConn:SyscallConn() end
 
 --- ReadFromUDP acts like [UDPConn.ReadFrom] but returns a UDPAddr.
 ---@param b integer[]
 ---@return integer n
----@return net.UDPAddr addr
+---@return net.UDPAddr|nil addr
 ---@return any err
-function net.UDPConn:ReadFromUDP(b) end
+function UDPConn:ReadFromUDP(b) end
 
 --- ReadFrom implements the [PacketConn] ReadFrom method.
 ---@param b integer[]
 ---@return integer
----@return net.Addr
+---@return net.Addr|nil
 ---@return any
-function net.UDPConn:ReadFrom(b) end
+function UDPConn:ReadFrom(b) end
 
 --- ReadFromUDPAddrPort acts like ReadFrom but returns a [netip.AddrPort].
 ---
@@ -2014,9 +2026,9 @@ function net.UDPConn:ReadFrom(b) end
 --- Use [netip.Addr.Unmap] to get the address without the IPv6 prefix.
 ---@param b integer[]
 ---@return integer n
----@return AddrPort addr
+---@return netip.AddrPort addr
 ---@return any err
-function net.UDPConn:ReadFromUDPAddrPort(b) end
+function UDPConn:ReadFromUDPAddrPort(b) end
 
 --- ReadMsgUDP reads a message from c, copying the payload into b and
 --- the associated out-of-band data into oob. It returns the number of
@@ -2030,9 +2042,9 @@ function net.UDPConn:ReadFromUDPAddrPort(b) end
 ---@return integer n
 ---@return integer oobn
 ---@return integer flags
----@return net.UDPAddr addr
+---@return net.UDPAddr|nil addr
 ---@return any err
-function net.UDPConn:ReadMsgUDP(b, oob) end
+function UDPConn:ReadMsgUDP(b, oob) end
 
 --- ReadMsgUDPAddrPort is like [UDPConn.ReadMsgUDP] but returns an [netip.AddrPort] instead of a [UDPAddr].
 ---@param b integer[]
@@ -2040,30 +2052,30 @@ function net.UDPConn:ReadMsgUDP(b, oob) end
 ---@return integer n
 ---@return integer oobn
 ---@return integer flags
----@return AddrPort addr
+---@return netip.AddrPort addr
 ---@return any err
-function net.UDPConn:ReadMsgUDPAddrPort(b, oob) end
+function UDPConn:ReadMsgUDPAddrPort(b, oob) end
 
 --- WriteToUDP acts like [UDPConn.WriteTo] but takes a [UDPAddr].
 ---@param b integer[]
 ---@param addr net.UDPAddr
 ---@return integer
 ---@return any
-function net.UDPConn:WriteToUDP(b, addr) end
+function UDPConn:WriteToUDP(b, addr) end
 
 --- WriteToUDPAddrPort acts like [UDPConn.WriteTo] but takes a [netip.AddrPort].
 ---@param b integer[]
----@param addr AddrPort
+---@param addr netip.AddrPort
 ---@return integer
 ---@return any
-function net.UDPConn:WriteToUDPAddrPort(b, addr) end
+function UDPConn:WriteToUDPAddrPort(b, addr) end
 
 --- WriteTo implements the [PacketConn] WriteTo method.
 ---@param b integer[]
 ---@param addr net.Addr
 ---@return integer
 ---@return any
-function net.UDPConn:WriteTo(b, addr) end
+function UDPConn:WriteTo(b, addr) end
 
 --- WriteMsgUDP writes a message to addr via c if c isn't connected, or
 --- to c's remote address if c is connected (in which case addr must be
@@ -2079,16 +2091,16 @@ function net.UDPConn:WriteTo(b, addr) end
 ---@return integer n
 ---@return integer oobn
 ---@return any err
-function net.UDPConn:WriteMsgUDP(b, oob, addr) end
+function UDPConn:WriteMsgUDP(b, oob, addr) end
 
 --- WriteMsgUDPAddrPort is like [UDPConn.WriteMsgUDP] but takes a [netip.AddrPort] instead of a [UDPAddr].
 ---@param b integer[]
 ---@param oob integer[]
----@param addr AddrPort
+---@param addr netip.AddrPort
 ---@return integer n
 ---@return integer oobn
 ---@return any err
-function net.UDPConn:WriteMsgUDPAddrPort(b, oob, addr) end
+function UDPConn:WriteMsgUDPAddrPort(b, oob, addr) end
 
 --- DialUDP acts like [Dial] for UDP networks.
 ---
@@ -2098,9 +2110,9 @@ function net.UDPConn:WriteMsgUDPAddrPort(b, oob, addr) end
 --- If the IP field of raddr is nil or an unspecified IP address, the
 --- local system is assumed.
 ---@param network string
----@param laddr net.UDPAddr
+---@param laddr net.UDPAddr|nil
 ---@param raddr net.UDPAddr
----@return net.UDPConn
+---@return net.UDPConn|nil
 ---@return any
 function net.DialUDP(network, laddr, raddr) end
 
@@ -2115,7 +2127,7 @@ function net.DialUDP(network, laddr, raddr) end
 --- chosen.
 ---@param network string
 ---@param laddr net.UDPAddr
----@return net.UDPConn
+---@return net.UDPConn|nil
 ---@return any
 function net.ListenUDP(network, laddr) end
 
@@ -2140,9 +2152,9 @@ function net.ListenUDP(network, laddr) end
 --- Note that ListenMulticastUDP will set the IP_MULTICAST_LOOP socket option
 --- to 0 under IPPROTO_IP, to disable loopback of multicast packets.
 ---@param network string
----@param ifi net.Interface
+---@param ifi net.Interface|nil
 ---@param gaddr net.UDPAddr
----@return net.UDPConn
+---@return net.UDPConn|nil
 ---@return any
 function net.ListenMulticastUDP(network, ifi, gaddr) end
 
@@ -2161,10 +2173,10 @@ function net.ListenMulticastUDP(network, ifi, gaddr) end
 --- Network returns the address's network name, "unix", "unixgram" or
 --- "unixpacket".
 ---@return string
-function net.UnixAddr:Network() end
+function UnixAddr:Network() end
 
 ---@return string
-function net.UnixAddr:String() end
+function UnixAddr:String() end
 
 --- ResolveUnixAddr returns an address of Unix domain socket end point.
 ---
@@ -2174,7 +2186,7 @@ function net.UnixAddr:String() end
 --- parameters.
 ---@param network string
 ---@param address string
----@return net.UnixAddr
+---@return net.UnixAddr|nil
 ---@return any
 function net.ResolveUnixAddr(network, address) end
 
@@ -2186,56 +2198,56 @@ function net.ResolveUnixAddr(network, address) end
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.UnixConn:Read(b) end
+function UnixConn:Read(b) end
 
 --- Write implements the Conn Write method.
 ---@param b integer[]
 ---@return integer
 ---@return any
-function net.UnixConn:Write(b) end
+function UnixConn:Write(b) end
 
 --- Close closes the connection.
 ---@return any
-function net.UnixConn:Close() end
+function UnixConn:Close() end
 
 --- LocalAddr returns the local network address.
 --- The Addr returned is shared by all invocations of LocalAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.UnixConn:LocalAddr() end
+function UnixConn:LocalAddr() end
 
 --- RemoteAddr returns the remote network address.
 --- The Addr returned is shared by all invocations of RemoteAddr, so
 --- do not modify it.
 ---@return net.Addr
-function net.UnixConn:RemoteAddr() end
+function UnixConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
 ---@param t time.Time
 ---@return any
-function net.UnixConn:SetDeadline(t) end
+function UnixConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
 ---@param t time.Time
 ---@return any
-function net.UnixConn:SetReadDeadline(t) end
+function UnixConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
 ---@param t time.Time
 ---@return any
-function net.UnixConn:SetWriteDeadline(t) end
+function UnixConn:SetWriteDeadline(t) end
 
 --- SetReadBuffer sets the size of the operating system's
 --- receive buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.UnixConn:SetReadBuffer(bytes) end
+function UnixConn:SetReadBuffer(bytes) end
 
 --- SetWriteBuffer sets the size of the operating system's
 --- transmit buffer associated with the connection.
 ---@param bytes integer
 ---@return any
-function net.UnixConn:SetWriteBuffer(bytes) end
+function UnixConn:SetWriteBuffer(bytes) end
 
 --- File returns a copy of the underlying [os.File].
 --- It is the caller's responsibility to close f when finished.
@@ -2247,39 +2259,39 @@ function net.UnixConn:SetWriteBuffer(bytes) end
 ---
 --- On Windows, the returned os.File's file descriptor is not usable
 --- on other processes.
----@return File f
+---@return os.File|nil f
 ---@return any err
-function net.UnixConn:File() end
+function UnixConn:File() end
 
 --- SyscallConn returns a raw network connection.
 --- This implements the [syscall.Conn] interface.
----@return RawConn
+---@return syscall.RawConn|nil
 ---@return any
-function net.UnixConn:SyscallConn() end
+function UnixConn:SyscallConn() end
 
 --- CloseRead shuts down the reading side of the Unix domain connection.
 --- Most callers should just use [UnixConn.Close].
 ---@return any
-function net.UnixConn:CloseRead() end
+function UnixConn:CloseRead() end
 
 --- CloseWrite shuts down the writing side of the Unix domain connection.
 --- Most callers should just use [UnixConn.Close].
 ---@return any
-function net.UnixConn:CloseWrite() end
+function UnixConn:CloseWrite() end
 
 --- ReadFromUnix acts like [UnixConn.ReadFrom] but returns a [UnixAddr].
 ---@param b integer[]
 ---@return integer
----@return net.UnixAddr
+---@return net.UnixAddr|nil
 ---@return any
-function net.UnixConn:ReadFromUnix(b) end
+function UnixConn:ReadFromUnix(b) end
 
 --- ReadFrom implements the [PacketConn].ReadFrom method.
 ---@param b integer[]
 ---@return integer
----@return net.Addr
+---@return net.Addr|nil
 ---@return any
-function net.UnixConn:ReadFrom(b) end
+function UnixConn:ReadFrom(b) end
 
 --- ReadMsgUnix reads a message from c, copying the payload into b and
 --- the associated out-of-band data into oob. It returns the number of
@@ -2293,23 +2305,23 @@ function net.UnixConn:ReadFrom(b) end
 ---@return integer n
 ---@return integer oobn
 ---@return integer flags
----@return net.UnixAddr addr
+---@return net.UnixAddr|nil addr
 ---@return any err
-function net.UnixConn:ReadMsgUnix(b, oob) end
+function UnixConn:ReadMsgUnix(b, oob) end
 
 --- WriteToUnix acts like [UnixConn.WriteTo] but takes a [UnixAddr].
 ---@param b integer[]
 ---@param addr net.UnixAddr
 ---@return integer
 ---@return any
-function net.UnixConn:WriteToUnix(b, addr) end
+function UnixConn:WriteToUnix(b, addr) end
 
 --- WriteTo implements the [PacketConn].WriteTo method.
 ---@param b integer[]
 ---@param addr net.Addr
 ---@return integer
 ---@return any
-function net.UnixConn:WriteTo(b, addr) end
+function UnixConn:WriteTo(b, addr) end
 
 --- WriteMsgUnix writes a message to addr via c, copying the payload
 --- from b and the associated out-of-band data from oob. It returns the
@@ -2323,7 +2335,7 @@ function net.UnixConn:WriteTo(b, addr) end
 ---@return integer n
 ---@return integer oobn
 ---@return any err
-function net.UnixConn:WriteMsgUnix(b, oob, addr) end
+function UnixConn:WriteMsgUnix(b, oob, addr) end
 
 --- DialUnix acts like [Dial] for Unix networks.
 ---
@@ -2332,9 +2344,9 @@ function net.UnixConn:WriteMsgUnix(b, oob, addr) end
 --- If laddr is non-nil, it is used as the local address for the
 --- connection.
 ---@param network string
----@param laddr net.UnixAddr
+---@param laddr net.UnixAddr|nil
 ---@param raddr net.UnixAddr
----@return net.UnixConn
+---@return net.UnixConn|nil
 ---@return any
 function net.DialUnix(network, laddr, raddr) end
 
@@ -2348,38 +2360,38 @@ function net.DialUnix(network, laddr, raddr) end
 ---
 --- The returned [syscall.RawConn] only supports calling Control. Read and
 --- Write return an error.
----@return RawConn
+---@return syscall.RawConn|nil
 ---@return any
-function net.UnixListener:SyscallConn() end
+function UnixListener:SyscallConn() end
 
 --- AcceptUnix accepts the next incoming call and returns the new
 --- connection.
----@return net.UnixConn
+---@return net.UnixConn|nil
 ---@return any
-function net.UnixListener:AcceptUnix() end
+function UnixListener:AcceptUnix() end
 
 --- Accept implements the Accept method in the [Listener] interface.
 --- Returned connections will be of type [*UnixConn].
----@return net.Conn
+---@return net.Conn|nil
 ---@return any
-function net.UnixListener:Accept() end
+function UnixListener:Accept() end
 
 --- Close stops listening on the Unix address. Already accepted
 --- connections are not closed.
 ---@return any
-function net.UnixListener:Close() end
+function UnixListener:Close() end
 
 --- Addr returns the listener's network address.
 --- The [Addr] returned is shared by all invocations of Addr, so
 --- do not modify it.
 ---@return net.Addr
-function net.UnixListener:Addr() end
+function UnixListener:Addr() end
 
 --- SetDeadline sets the deadline associated with the listener.
 --- A zero time value disables the deadline.
 ---@param t time.Time
 ---@return any
-function net.UnixListener:SetDeadline(t) end
+function UnixListener:SetDeadline(t) end
 
 --- File returns a copy of the underlying [os.File].
 --- It is the caller's responsibility to close f when finished.
@@ -2391,16 +2403,16 @@ function net.UnixListener:SetDeadline(t) end
 ---
 --- On Windows, the returned os.File's file descriptor is not
 --- usable on other processes.
----@return File f
+---@return os.File|nil f
 ---@return any err
-function net.UnixListener:File() end
+function UnixListener:File() end
 
 --- ListenUnix acts like [Listen] for Unix networks.
 ---
 --- The network must be "unix" or "unixpacket".
 ---@param network string
 ---@param laddr net.UnixAddr
----@return net.UnixListener
+---@return net.UnixListener|nil
 ---@return any
 function net.ListenUnix(network, laddr) end
 
@@ -2409,7 +2421,7 @@ function net.ListenUnix(network, laddr) end
 --- The network must be "unixgram".
 ---@param network string
 ---@param laddr net.UnixAddr
----@return net.UnixConn
+---@return net.UnixConn|nil
 ---@return any
 function net.ListenUnixgram(network, laddr) end
 
@@ -2422,4 +2434,4 @@ function net.ListenUnixgram(network, laddr) end
 --- but if the listener was created by a call to FileListener to use an already existing
 --- socket file, then by default closing the listener will not remove the socket file.
 ---@param unlink boolean
-function net.UnixListener:SetUnlinkOnClose(unlink) end
+function UnixListener:SetUnlinkOnClose(unlink) end

@@ -63,7 +63,7 @@ local LinkError = {}
 ---@class os.Root
 local Root = {}
 
----@class os.File
+---@class os.File: io.Reader
 local File = {}
 
 --- Readdir reads the contents of the directory associated with file and
