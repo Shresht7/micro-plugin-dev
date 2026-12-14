@@ -39,7 +39,7 @@ util.SemVersion = ""
 ---@param method string
 ---@param url string
 ---@param headers string[]
----@return Response
+---@return http.Response
 ---@return any err
 function util.HttpRequest(method, url, headers) end
 

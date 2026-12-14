@@ -20,7 +20,7 @@
 local EventMouse = {}
 
 --- When returns the time when this EventMouse was created.
----@return Time
+---@return time.Time
 function EventMouse:When() end
 
 --- Buttons returns the list of buttons that were pressed or wheel motions.
