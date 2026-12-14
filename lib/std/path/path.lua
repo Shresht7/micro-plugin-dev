@@ -1,6 +1,7 @@
 ---@meta
 
 ---@class path
+---@field ErrBadPattern any Error returned when a pattern is malformed
 path = {}
 
 --- Match reports whether name matches the shell pattern.
