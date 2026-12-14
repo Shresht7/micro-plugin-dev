@@ -139,42 +139,6 @@ function math.IsInf(f, sign) end
 ---@return number
 function math.Cbrt(x) end
 
---- Mathematical constants.
----@type number
-math.E = 2.718281828459045
-
---- Mathematical constants.
----@type number
-math.Pi = 3.141592653589793
-
---- Mathematical constants.
----@type number
-math.Phi = 1.618033988749895
-
---- Mathematical constants.
----@type number
-math.Sqrt2 = 1.4142135623730951
-
---- Mathematical constants.
----@type number
-math.SqrtE = 1.6487212707001282
-
---- Mathematical constants.
----@type number
-math.SqrtPi = 1.772453850905516
-
---- Mathematical constants.
----@type number
-math.SqrtPhi = 1.272019649514069
-
---- Mathematical constants.
----@type number
-math.Ln2 = 0.6931471805599453
-
---- Mathematical constants.
----@type number
-math.Ln10 = 2.302585092994046
-
 --- Copysign returns a value with the magnitude of f
 --- and the sign of sign.
 ---@param f number
@@ -247,30 +211,6 @@ function math.Erf(x) end
 ---@return number
 function math.Erfc(x) end
 
---- Erfinv returns the inverse error function of x.
---- 
---- Special cases are:
---- 
---- 	Erfinv(1) = +Inf
---- 	Erfinv(-1) = -Inf
---- 	Erfinv(x) = NaN if x < -1 or x > 1
---- 	Erfinv(NaN) = NaN
----@param x number
----@return number
-function math.Erfinv(x) end
-
---- Erfcinv returns the inverse of [Erfc](x).
---- 
---- Special cases are:
---- 
---- 	Erfcinv(0) = +Inf
---- 	Erfcinv(2) = -Inf
---- 	Erfcinv(x) = NaN if x < 0 or x > 2
---- 	Erfcinv(NaN) = NaN
----@param x number
----@return number
-function math.Erfcinv(x) end
-
 --- Exp returns e**x, the base-e exponential of x.
 --- 
 --- Special cases are:
@@ -337,36 +277,6 @@ function math.Ceil(x) end
 ---@param x number
 ---@return number
 function math.Trunc(x) end
-
---- Round returns the nearest integer, rounding half away from zero.
---- 
---- Special cases are:
---- 
---- 	Round(±0) = ±0
---- 	Round(±Inf) = ±Inf
---- 	Round(NaN) = NaN
----@param x number
----@return number
-function math.Round(x) end
-
---- RoundToEven returns the nearest integer, rounding ties to even.
---- 
---- Special cases are:
---- 
---- 	RoundToEven(±0) = ±0
---- 	RoundToEven(±Inf) = ±Inf
---- 	RoundToEven(NaN) = NaN
----@param x number
----@return number
-function math.RoundToEven(x) end
-
---- FMA returns x * y + z, computed with only one rounding.
---- (That is, FMA returns the fused multiply-add of x, y, and z.)
----@param x number
----@param y number
----@param z number
----@return number
-function math.FMA(x, y, z) end
 
 --- Frexp breaks f into a normalized fraction
 --- and an integral power of two.
@@ -596,19 +506,6 @@ function math.Mod(x, y) end
 ---@return number fractional
 function math.Modf(f) end
 
---- Nextafter32 returns the next representable float32 value after x towards y.
---- 
---- Special cases are:
---- 
---- 	Nextafter32(x, y)   = x when x == y
---- 	Nextafter32(0, y)   = ±SmallestNonzeroFloat32 towards y, for y ≠ 0
---- 	Nextafter32(NaN, y) = NaN
---- 	Nextafter32(x, NaN) = NaN
----@param x number
----@param y number
----@return number r
-function math.Nextafter32(x, y) end
-
 --- Nextafter returns the next representable float64 value after x towards y.
 --- 
 --- Special cases are:
@@ -798,4 +695,3 @@ function math.Float64bits(f) end
 ---@param b integer
 ---@return number
 function math.Float64frombits(b) end
-
