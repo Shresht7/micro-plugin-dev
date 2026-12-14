@@ -60,7 +60,7 @@ http.Transport = {}
 ---@field Transport http.RoundTripper Transport specifies the mechanism by which individual HTTP requests are made. If nil, DefaultTransport is used.
 ---@field CheckRedirect fun(req: http.Request, via: http.Request[]): any CheckRedirect specifies the policy for handling redirects. If CheckRedirect is not nil, the client calls it before following an HTTP redirect. The arguments req and via are the upcoming request and the requests made already, oldest first. If CheckRedirect returns an error, the Client's Get method returns both the previous Response (with its Body closed) and CheckRedirect's error (wrapped in a url.Error) instead of issuing the Request req. As a special case, if CheckRedirect returns ErrUseLastResponse, then the most recent response is returned with its body unclosed, along with a nil error. If CheckRedirect is nil, the Client uses its default policy, which is to stop after 10 consecutive requests.
 ---@field Jar http.CookieJar Jar specifies the cookie jar. The Jar is used to insert relevant cookies into every outbound Request and is updated with the cookie values of every inbound Response. The Jar is consulted for every redirect that the Client follows. If Jar is nil, cookies are only sent if they are explicitly set on the Request.
----@field Timeout Duration Timeout specifies a time limit for requests made by this Client. The timeout includes connection time, any redirects, and reading the response body. The timer remains running after Get, Head, Post, or Do return and will interrupt reading of the Response.Body. A Timeout of zero means no timeout. The Client cancels requests to the underlying Transport as if the Request's Context ended. For compatibility, the Client will also use the deprecated CancelRequest method on Transport if found. New RoundTripper implementations should use the Request's Context for cancellation instead of implementing CancelRequest.
+---@field Timeout time.Duration Timeout specifies a time limit for requests made by this Client. The timeout includes connection time, any redirects, and reading the response body. The timer remains running after Get, Head, Post, or Do return and will interrupt reading of the Response.Body. A Timeout of zero means no timeout. The Client cancels requests to the underlying Transport as if the Request's Context ended. For compatibility, the Client will also use the deprecated CancelRequest method on Transport if found. New RoundTripper implementations should use the Request's Context for cancellation instead of implementing CancelRequest.
 
 --- RoundTripper is an interface representing the ability to execute a
 --- single HTTP transaction, obtaining the [Response] for a given [Request].
@@ -453,7 +453,7 @@ function http.ClientConn:SetStateHook(f) end
 ---@field Quoted boolean indicates whether the Value was originally quoted
 ---@field Path string optional
 ---@field Domain string optional
----@field Expires Time optional
+---@field Expires time.Time optional
 ---@field RawExpires string for reading cookies only
 ---@field MaxAge integer MaxAge=0 means no 'Max-Age' attribute specified. MaxAge<0 means delete cookie now, equivalently 'Max-Age: 0' MaxAge>0 means Max-Age attribute present and given in seconds
 ---@field Secure boolean
@@ -709,7 +709,7 @@ function http.File:Stat() end
 ---@param w http.ResponseWriter
 ---@param req http.Request
 ---@param name string
----@param modtime Time
+---@param modtime time.Time
 ---@param content ReadSeeker
 function http.ServeContent(w, req, name, modtime, content) end
 
@@ -863,7 +863,7 @@ function http.Header:Clone() end
 --- trying each of the three formats allowed by HTTP/1.1:
 --- [TimeFormat], [time.RFC850], and [time.ANSIC].
 ---@param text string
----@return Time t
+---@return time.Time t
 ---@return any err
 function http.ParseTime(text) end
 
@@ -975,9 +975,9 @@ function http.Pusher:Push(target, opts) end
 ---@field MaxReadFrameSize integer MaxReadFrameSize optionally specifies the largest frame this endpoint is willing to read. A valid value is between 16KiB and 16MiB, inclusive. If zero or invalid, a default value is used.
 ---@field MaxReceiveBufferPerConnection integer MaxReceiveBufferPerConnection is the maximum size of the flow control window for data received on a connection. A valid value is at least 64KiB and less than 4MiB. If invalid, a default value is used.
 ---@field MaxReceiveBufferPerStream integer MaxReceiveBufferPerStream is the maximum size of the flow control window for data received on a stream (request). A valid value is less than 4MiB. If zero or invalid, a default value is used.
----@field SendPingTimeout Duration SendPingTimeout is the timeout after which a health check using a ping frame will be carried out if no frame is received on a connection. If zero, no health check is performed.
----@field PingTimeout Duration PingTimeout is the timeout after which a connection will be closed if a response to a ping is not received. If zero, a default of 15 seconds is used.
----@field WriteByteTimeout Duration WriteByteTimeout is the timeout after which a connection will be closed if no data can be written to it. The timeout begins when data is available to write, and is extended whenever any bytes are written.
+---@field SendPingTimeout time.Duration SendPingTimeout is the timeout after which a health check using a ping frame will be carried out if no frame is received on a connection. If zero, no health check is performed.
+---@field PingTimeout time.Duration PingTimeout is the timeout after which a connection will be closed if a response to a ping is not received. If zero, a default of 15 seconds is used.
+---@field WriteByteTimeout time.Duration WriteByteTimeout is the timeout after which a connection will be closed if no data can be written to it. The timeout begins when data is available to write, and is extended whenever any bytes are written.
 ---@field PermitProhibitedCipherSuites boolean PermitProhibitedCipherSuites, if true, permits the use of cipher suites prohibited by the HTTP/2 spec.
 ---@field CountError fun(errType: string) CountError, if non-nil, is called on HTTP/2 errors. It is intended to increment a metric for monitoring. The errType contains only lowercase letters, digits, and underscores (a-z, 0-9, _).
 
@@ -1534,7 +1534,7 @@ function http.ResponseController:Hijack() end
 --- A zero value means no deadline.
 ---
 --- Setting the read deadline after it has been exceeded will not extend it.
----@param deadline Time
+---@param deadline time.Time
 ---@return any
 function http.ResponseController:SetReadDeadline(deadline) end
 
@@ -1544,7 +1544,7 @@ function http.ResponseController:SetReadDeadline(deadline) end
 --- A zero value means no deadline.
 ---
 --- Setting the write deadline after it has been exceeded will not extend it.
----@param deadline Time
+---@param deadline time.Time
 ---@return any
 function http.ResponseController:SetWriteDeadline(deadline) end
 
@@ -2095,10 +2095,10 @@ function http.ServeTLS(l, handler, certFile, keyFile) end
 ---@field Handler http.Handler handler to invoke, http.DefaultServeMux if nil
 ---@field DisableGeneralOptionsHandler boolean DisableGeneralOptionsHandler, if true, passes "OPTIONS *" requests to the Handler, otherwise responds with 200 OK and Content-Length: 0.
 ---@field TLSConfig Config TLSConfig optionally provides a TLS configuration for use by ServeTLS and ListenAndServeTLS. Note that this value is cloned by ServeTLS and ListenAndServeTLS, so it's not possible to modify the configuration with methods like tls.Config.SetSessionTicketKeys. To use SetSessionTicketKeys, use Server.Serve with a TLS Listener instead.
----@field ReadTimeout Duration ReadTimeout is the maximum duration for reading the entire request, including the body. A zero or negative value means there will be no timeout. Because ReadTimeout does not let Handlers make per-request decisions on each request body's acceptable deadline or upload rate, most users will prefer to use ReadHeaderTimeout. It is valid to use them both.
----@field ReadHeaderTimeout Duration ReadHeaderTimeout is the amount of time allowed to read request headers. The connection's read deadline is reset after reading the headers and the Handler can decide what is considered too slow for the body. If zero, the value of ReadTimeout is used. If negative, or if zero and ReadTimeout is zero or negative, there is no timeout.
----@field WriteTimeout Duration WriteTimeout is the maximum duration before timing out writes of the response. It is reset whenever a new request's header is read. Like ReadTimeout, it does not let Handlers make decisions on a per-request basis. A zero or negative value means there will be no timeout.
----@field IdleTimeout Duration IdleTimeout is the maximum amount of time to wait for the next request when keep-alives are enabled. If zero, the value of ReadTimeout is used. If negative, or if zero and ReadTimeout is zero or negative, there is no timeout.
+---@field ReadTimeout time.Duration ReadTimeout is the maximum duration for reading the entire request, including the body. A zero or negative value means there will be no timeout. Because ReadTimeout does not let Handlers make per-request decisions on each request body's acceptable deadline or upload rate, most users will prefer to use ReadHeaderTimeout. It is valid to use them both.
+---@field ReadHeaderTimeout time.Duration ReadHeaderTimeout is the amount of time allowed to read request headers. The connection's read deadline is reset after reading the headers and the Handler can decide what is considered too slow for the body. If zero, the value of ReadTimeout is used. If negative, or if zero and ReadTimeout is zero or negative, there is no timeout.
+---@field WriteTimeout time.Duration WriteTimeout is the maximum duration before timing out writes of the response. It is reset whenever a new request's header is read. Like ReadTimeout, it does not let Handlers make decisions on a per-request basis. A zero or negative value means there will be no timeout.
+---@field IdleTimeout time.Duration IdleTimeout is the maximum amount of time to wait for the next request when keep-alives are enabled. If zero, the value of ReadTimeout is used. If negative, or if zero and ReadTimeout is zero or negative, there is no timeout.
 ---@field MaxHeaderBytes integer MaxHeaderBytes controls the maximum number of bytes the server will read parsing the request header's keys and values, including the request line. It does not limit the size of the request body. If zero, DefaultMaxHeaderBytes is used.
 ---@field MaxHeaderValueCount integer MaxHeaderValueCount controls the maximum number of header values that the server is willing to parse from a request. If zero, DefaultMaxHeaderValueCount is used. Comma-separated values in a single header line are counted once, while values sent as multiple header lines are counted multiple times. An exception to this is the Trailer header, whose comma-separated values are counted separately, as each of them is expected to be received later as an individual trailer header line.
 ---@field TLSNextProto table<string,fun(arg1: http.Server, arg2: Conn, arg3: http.Handler)> TLSNextProto optionally specifies a function to take over ownership of the provided TLS connection when an ALPN protocol upgrade has occurred. The map key is the protocol name negotiated. The Handler argument should be used to handle HTTP requests and will initialize the Request's TLS and RemoteAddr if not already set. The connection is automatically closed when the function returns. If TLSNextProto is not nil, HTTP/2 support is not enabled automatically. Historically, TLSNextProto was used to disable HTTP/2 support. The Server.Protocols field now provides a simpler way to do this.
@@ -2321,7 +2321,7 @@ function http.Server:ListenAndServeTLS(certFile, keyFile) end
 --- TimeoutHandler supports the [Pusher] interface but does not support
 --- the [Hijacker] or [Flusher] interfaces.
 ---@param h http.Handler
----@param dt Duration
+---@param dt time.Duration
 ---@param msg string
 ---@return http.Handler
 function http.TimeoutHandler(h, dt, msg) end
@@ -2705,15 +2705,15 @@ http.DefaultMaxIdleConnsPerHost = 2
 ---@field DialTLSContext fun(ctx: Context, network: string, addr: string):(Conn, any) DialTLSContext specifies an optional dial function for creating TLS connections for non-proxied HTTPS requests. If DialTLSContext is nil (and the deprecated DialTLS below is also nil), DialContext and TLSClientConfig are used. If DialTLSContext is set, the Dial and DialContext hooks are not used for HTTPS requests and the TLSClientConfig and TLSHandshakeTimeout are ignored. The returned net.Conn is assumed to already be past the TLS handshake. To support ALPN protocol negotiation, the returned net.Conn should be a *tls.Conn or implement the same ConnectionState method as *tls.Conn.
 ---@field DialTLS fun(network: string, addr: string):(Conn, any) DialTLS specifies an optional dial function for creating TLS connections for non-proxied HTTPS requests. Deprecated: Use DialTLSContext instead, which allows the transport to cancel dials as soon as they are no longer needed. If both are set, DialTLSContext takes priority.
 ---@field TLSClientConfig Config TLSClientConfig specifies the TLS configuration to use with tls.Client. If nil, the default configuration is used. If non-nil, HTTP/2 support may not be enabled by default.
----@field TLSHandshakeTimeout Duration TLSHandshakeTimeout specifies the maximum amount of time to wait for a TLS handshake. Zero means no timeout.
+---@field TLSHandshakeTimeout time.Duration TLSHandshakeTimeout specifies the maximum amount of time to wait for a TLS handshake. Zero means no timeout.
 ---@field DisableKeepAlives boolean DisableKeepAlives, if true, disables HTTP keep-alives and will only use the connection to the server for a single HTTP request. This is unrelated to the similarly named TCP keep-alives.
 ---@field DisableCompression boolean DisableCompression, if true, prevents the Transport from requesting compression with an "Accept-Encoding: gzip" request header when the Request contains no existing Accept-Encoding value. If the Transport requests gzip on its own and gets a gzipped response, it's transparently decoded in the Response.Body. However, if the user explicitly requested gzip it is not automatically uncompressed.
 ---@field MaxIdleConns integer MaxIdleConns controls the maximum number of idle (keep-alive) connections across all hosts. Zero means no limit.
 ---@field MaxIdleConnsPerHost integer MaxIdleConnsPerHost, if non-zero, controls the maximum idle (keep-alive) connections to keep per-host. If zero, DefaultMaxIdleConnsPerHost is used.
 ---@field MaxConnsPerHost integer MaxConnsPerHost optionally limits the total number of connections per host, including connections in the dialing, active, and idle states. On limit violation, dials will block. Zero means no limit.
----@field IdleConnTimeout Duration IdleConnTimeout is the maximum amount of time an idle (keep-alive) connection will remain idle before closing itself. Zero means no limit.
----@field ResponseHeaderTimeout Duration ResponseHeaderTimeout, if non-zero, specifies the amount of time to wait for a server's response headers after fully writing the request (including its body, if any). This time does not include the time to read the response body.
----@field ExpectContinueTimeout Duration ExpectContinueTimeout, if non-zero, specifies the amount of time to wait for a server's first response headers after fully writing the request headers if the request has an "Expect: 100-continue" header. Zero means no timeout and causes the body to be sent immediately, without waiting for the server to approve. This time does not include the time to send the request header.
+---@field IdleConnTimeout time.Duration IdleConnTimeout is the maximum amount of time an idle (keep-alive) connection will remain idle before closing itself. Zero means no limit.
+---@field ResponseHeaderTimeout time.Duration ResponseHeaderTimeout, if non-zero, specifies the amount of time to wait for a server's response headers after fully writing the request (including its body, if any). This time does not include the time to read the response body.
+---@field ExpectContinueTimeout time.Duration ExpectContinueTimeout, if non-zero, specifies the amount of time to wait for a server's first response headers after fully writing the request headers if the request has an "Expect: 100-continue" header. Zero means no timeout and causes the body to be sent immediately, without waiting for the server to approve. This time does not include the time to send the request header.
 ---@field TLSNextProto table<string,fun(authority: string, c: Conn): http.RoundTripper> TLSNextProto specifies how the Transport switches to an alternate protocol (such as HTTP/2) after a TLS ALPN protocol negotiation. If Transport dials a TLS connection with a non-empty protocol name and TLSNextProto contains a map entry for that key (such as "h2"), then the func is called with the request's authority (such as "example.com" or "example.com:1234") and the TLS connection. The function must return a RoundTripper that then handles the request. If TLSNextProto is not nil, HTTP/2 support is not enabled automatically. Historically, TLSNextProto was used to disable HTTP/2 support. The Transport.Protocols field now provides a simpler way to do this.
 ---@field ProxyConnectHeader http.Header ProxyConnectHeader optionally specifies headers to send to proxies during CONNECT requests. To set the header dynamically, see GetProxyConnectHeader.
 ---@field GetProxyConnectHeader fun(ctx: Context, proxyURL: URL, target: string):(http.Header, any) GetProxyConnectHeader optionally specifies a func to return headers to send to proxyURL during a CONNECT request to the ip:port target. If it returns an error, the Transport's RoundTrip fails with that error. It can return (nil, nil) to not add headers. If GetProxyConnectHeader is non-nil, ProxyConnectHeader is ignored.

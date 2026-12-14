@@ -11,7 +11,7 @@
 ---@class Buffer
 ---@field UndoStack TEStack
 ---@field RedoStack TEStack
----@field ModTime Time Stores the last modification time of the file the buffer is pointing to
+---@field ModTime time.Time Stores the last modification time of the file the buffer is pointing to
 ---@field Type BufType Type of the buffer (e.g. help, raw, scratch etc..)
 ---@field Path string Path to the file on disk
 ---@field AbsPath string Absolute path to the file on disk

@@ -135,7 +135,7 @@ function micro.Tabs() end
 
 --- Run function `f` in the background after time `t` elapses
 --- See https://pkg.go.dev/time#Duration for the usage of `time.Duration`
---- @param t Duration The time.Duration
+--- @param t time.Duration The time.Duration
 --- @param f function The function to run
 function micro.After(t, f) end
 

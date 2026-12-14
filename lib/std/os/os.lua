@@ -16,18 +16,18 @@ os.File = {}
 --- returns a slice of up to n [FileInfo] values, as would be returned
 --- by [Lstat], in directory order. Subsequent calls on the same file will yield
 --- further FileInfos.
---- 
+---
 --- If n > 0, Readdir returns at most n FileInfo structures. In this case, if
 --- Readdir returns an empty slice, it will return a non-nil error
 --- explaining why. At the end of a directory, the error is [io.EOF].
---- 
+---
 --- If n <= 0, Readdir returns all the FileInfo from the directory in
 --- a single slice. In this case, if Readdir succeeds (reads all
 --- the way to the end of the directory), it returns the slice and a
 --- nil error. If it encounters an error before the end of the
 --- directory, Readdir returns the FileInfo read until that point
 --- and a non-nil error.
---- 
+---
 --- Most clients are better served by the more efficient ReadDir method.
 ---@param n integer
 ---@return os.FileInfo[]
@@ -38,11 +38,11 @@ function os.File:Readdir(n) end
 --- and returns a slice of up to n names of files in the directory,
 --- in directory order. Subsequent calls on the same file will yield
 --- further names.
---- 
+---
 --- If n > 0, Readdirnames returns at most n names. In this case, if
 --- Readdirnames returns an empty slice, it will return a non-nil error
 --- explaining why. At the end of a directory, the error is [io.EOF].
---- 
+---
 --- If n <= 0, Readdirnames returns all the names from the directory in
 --- a single slice. In this case, if Readdirnames succeeds (reads all
 --- the way to the end of the directory), it returns the slice and a
@@ -61,11 +61,11 @@ function os.File:Readdirnames(n) end
 --- ReadDir reads the contents of the directory associated with the file f
 --- and returns a slice of [DirEntry] values in directory order.
 --- Subsequent calls on the same file will yield later DirEntry records in the directory.
---- 
+---
 --- If n > 0, ReadDir returns at most n DirEntry records.
 --- In this case, if ReadDir returns an empty slice, it will return an error explaining why.
 --- At the end of a directory, the error is [io.EOF].
---- 
+---
 --- If n <= 0, ReadDir returns all the DirEntry records remaining in the directory.
 --- When it succeeds, it returns a nil error (not io.EOF).
 ---@param n integer
@@ -85,20 +85,20 @@ function os.ReadDir(name) end
 
 --- CopyFS copies the file system fsys into the directory dir,
 --- creating dir if necessary.
---- 
+---
 --- Files are created with mode 0o666 plus any execute permissions
 --- from the source, and directories are created with mode 0o777
 --- (before umask).
---- 
+---
 --- CopyFS will not overwrite existing files. If a file name in fsys
 --- already exists in the destination, CopyFS will return an error
 --- such that errors.Is(err, fs.ErrExist) will be true.
---- 
+---
 --- Symbolic links in dir are followed.
---- 
+---
 --- New files added to fsys (including if dir is a subdirectory of fsys)
 --- while CopyFS is running are not guaranteed to be copied.
---- 
+---
 --- Copying stops at and returns the first error encountered.
 ---@param dir string
 ---@param fsys FS
@@ -185,7 +185,7 @@ function os.NewSyscallError(syscall, err) end
 --- IsExist returns a boolean indicating whether its argument is known to report
 --- that a file or directory already exists. It is satisfied by [ErrExist] as
 --- well as some syscall errors.
---- 
+---
 --- This function predates [errors.Is]. It only supports errors returned by
 --- the os package. New code should use errors.Is(err, fs.ErrExist).
 ---@param err any
@@ -195,7 +195,7 @@ function os.IsExist(err) end
 --- IsNotExist returns a boolean indicating whether its argument is known to
 --- report that a file or directory does not exist. It is satisfied by
 --- [ErrNotExist] as well as some syscall errors.
---- 
+---
 --- This function predates [errors.Is]. It only supports errors returned by
 --- the os package. New code should use errors.Is(err, fs.ErrNotExist).
 ---@param err any
@@ -205,7 +205,7 @@ function os.IsNotExist(err) end
 --- IsPermission returns a boolean indicating whether its argument is known to
 --- report that permission is denied. It is satisfied by [ErrPermission] as well
 --- as some syscall errors.
---- 
+---
 --- This function predates [errors.Is]. It only supports errors returned by
 --- the os package. New code should use errors.Is(err, fs.ErrPermission).
 ---@param err any
@@ -214,7 +214,7 @@ function os.IsPermission(err) end
 
 --- IsTimeout returns a boolean indicating whether its argument is known
 --- to report that a timeout occurred.
---- 
+---
 --- This function predates [errors.Is], and the notion of whether an
 --- error indicates a timeout can be ambiguous. For example, the Unix
 --- error EWOULDBLOCK sometimes indicates a timeout and sometimes does not.
@@ -256,10 +256,10 @@ function os.Getpid() end
 function os.Getppid() end
 
 --- FindProcess looks for a running process by its pid.
---- 
+---
 --- The [Process] it returns can be used to obtain information
 --- about the underlying operating system process.
---- 
+---
 --- On Unix systems, FindProcess always succeeds and returns a Process
 --- for the given pid, regardless of whether the process exists. To test whether
 --- the process actually exists, see whether p.Signal(syscall.Signal(0)) reports
@@ -272,15 +272,15 @@ function os.FindProcess(pid) end
 --- StartProcess starts a new process with the program, arguments and attributes
 --- specified by name, argv and attr. The argv slice will become [os.Args] in the
 --- new process, so it normally starts with the program name.
---- 
+---
 --- If the calling goroutine has locked the operating system thread
 --- with [runtime.LockOSThread] and modified any inheritable OS-level
 --- thread state (for example, Linux or Plan 9 name spaces), the new
 --- process will inherit the caller's thread state.
---- 
+---
 --- StartProcess is a low-level interface. The [os/exec] package provides
 --- higher-level interfaces.
---- 
+---
 --- If there is an error, it will be of type [*PathError].
 ---@param name string
 ---@param argv string[]
@@ -320,7 +320,7 @@ function os.Process:Signal(sig) end
 --- as an argument. The handle is guaranteed to refer to process p
 --- until f returns, even if p terminates. This function cannot be used
 --- after [Process.Release] or [Process.Wait].
---- 
+---
 --- If process handles are not supported or a handle is not available,
 --- it returns [ErrNoHandle]. Currently, process handles are supported
 --- on Linux 5.4 or later (pidfd) and Windows.
@@ -329,11 +329,11 @@ function os.Process:Signal(sig) end
 function os.Process:WithHandle(f) end
 
 --- UserTime returns the user CPU time of the exited process and its children.
----@return Duration
+---@return time.Duration
 function os.ProcessState:UserTime() end
 
 --- SystemTime returns the system CPU time of the exited process and its children.
----@return Duration
+---@return time.Duration
 function os.ProcessState:SystemTime() end
 
 --- Exited reports whether the program has exited.
@@ -382,9 +382,9 @@ function os.ProcessState:ExitCode() end
 --- the process, depending on the operating system, the result might
 --- be the symlink or the path it pointed to. If a stable result is
 --- needed, [path/filepath.EvalSymlinks] might help.
---- 
+---
 --- Executable returns an absolute path unless an error occurred.
---- 
+---
 --- The main use case is finding resources located relative to an
 --- executable.
 ---@return string
@@ -392,25 +392,25 @@ function os.ProcessState:ExitCode() end
 function os.Executable() end
 
 --- Name returns the name of the file as presented to Open.
---- 
+---
 --- It is safe to call Name after [Close].
 ---@return string
 function os.File:Name() end
 
 --- Seek whence values.
---- 
+---
 --- Deprecated: Use io.SeekStart, io.SeekCurrent, and io.SeekEnd.
 ---@type integer
 os.SEEK_SET = 0
 
 --- Seek whence values.
---- 
+---
 --- Deprecated: Use io.SeekStart, io.SeekCurrent, and io.SeekEnd.
 ---@type integer
 os.SEEK_CUR = 1
 
 --- Seek whence values.
---- 
+---
 --- Deprecated: Use io.SeekStart, io.SeekCurrent, and io.SeekEnd.
 ---@type integer
 os.SEEK_END = 2
@@ -431,17 +431,17 @@ function os.LinkError:Unwrap() end
 
 --- NewFile returns a new [File] with the given file descriptor and name.
 --- The returned value will be nil if fd is not a valid file descriptor.
---- 
+---
 --- NewFile's behavior differs on some platforms:
---- 
+---
 ---   - On Unix, if fd is in non-blocking mode, NewFile will attempt to return a pollable file.
 ---   - On Windows, if fd is opened for asynchronous I/O (that is, [syscall.FILE_FLAG_OVERLAPPED]
 ---     has been specified in the [syscall.CreateFile] call), NewFile will attempt to return a pollable
 ---     file by associating fd with the Go runtime I/O completion port.
 ---     The I/O operations will be performed synchronously if the association fails.
---- 
+---
 --- Only pollable files support [File.SetDeadline], [File.SetReadDeadline], and [File.SetWriteDeadline].
---- 
+---
 --- After passing it to NewFile, fd may become invalid under the same conditions described
 --- in the comments of [File.Fd], and the same constraints apply.
 ---@param fd uintptr
@@ -484,7 +484,7 @@ function os.File:Write(b) end
 --- WriteAt writes len(b) bytes to the File starting at byte offset off.
 --- It returns the number of bytes written and an error, if any.
 --- WriteAt returns a non-nil error when n != len(b).
---- 
+---
 --- If file was opened with the [O_APPEND] flag, WriteAt returns an error.
 ---@param b integer[]
 ---@param off integer
@@ -577,7 +577,7 @@ function os.Rename(oldpath, newpath) end
 
 --- Readlink returns the destination of the named symbolic link.
 --- If there is an error, it will be of type [*PathError].
---- 
+---
 --- If the link destination is relative, Readlink returns the relative path
 --- without resolving it to an absolute one.
 ---@param name string
@@ -586,12 +586,12 @@ function os.Rename(oldpath, newpath) end
 function os.Readlink(name) end
 
 --- TempDir returns the default directory to use for temporary files.
---- 
+---
 --- On Unix systems, it returns $TMPDIR if non-empty, else /tmp.
 --- On Windows, it uses GetTempPath, returning the first non-empty
 --- value from %TMP%, %TEMP%, %USERPROFILE%, or the Windows directory.
 --- On Plan 9, it returns /tmp.
---- 
+---
 --- The directory is neither guaranteed to exist nor have accessible
 --- permissions.
 ---@return string
@@ -600,14 +600,14 @@ function os.TempDir() end
 --- UserCacheDir returns the default root directory to use for user-specific
 --- cached data. Users should create their own application-specific subdirectory
 --- within this one and use that.
---- 
+---
 --- On Unix systems, it returns $XDG_CACHE_HOME as specified by
 --- https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html if
 --- non-empty, else $HOME/.cache.
 --- On Darwin, it returns $HOME/Library/Caches.
 --- On Windows, it returns %LocalAppData%.
 --- On Plan 9, it returns $home/lib/cache.
---- 
+---
 --- If the location cannot be determined (for example, $HOME is not defined) or
 --- the path in $XDG_CACHE_HOME is relative, then it will return an error.
 ---@return string
@@ -617,14 +617,14 @@ function os.UserCacheDir() end
 --- UserConfigDir returns the default root directory to use for user-specific
 --- configuration data. Users should create their own application-specific
 --- subdirectory within this one and use that.
---- 
+---
 --- On Unix systems, it returns $XDG_CONFIG_HOME as specified by
 --- https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html if
 --- non-empty, else $HOME/.config.
 --- On Darwin, it returns $HOME/Library/Application Support.
 --- On Windows, it returns %AppData%.
 --- On Plan 9, it returns $home/lib.
---- 
+---
 --- If the location cannot be determined (for example, $HOME is not defined) or
 --- the path in $XDG_CONFIG_HOME is relative, then it will return an error.
 ---@return string
@@ -632,11 +632,11 @@ function os.UserCacheDir() end
 function os.UserConfigDir() end
 
 --- UserHomeDir returns the current user's home directory.
---- 
+---
 --- On Unix, including macOS, it returns the $HOME environment variable.
 --- On Windows, it returns %USERPROFILE%.
 --- On Plan 9, it returns the $home environment variable.
---- 
+---
 --- If the expected variable is not set in the environment, UserHomeDir
 --- returns either a platform-specific default value or a non-nil error.
 ---@return string
@@ -646,19 +646,19 @@ function os.UserHomeDir() end
 --- Chmod changes the mode of the named file to mode.
 --- If the file is a symbolic link, it changes the mode of the link's target.
 --- If there is an error, it will be of type [*PathError].
---- 
+---
 --- A different subset of the mode bits are used, depending on the
 --- operating system.
---- 
+---
 --- On Unix, the mode's permission bits, [ModeSetuid], [ModeSetgid], and
 --- [ModeSticky] are used.
---- 
+---
 --- On Windows, only the 0o200 bit (owner writable) of mode is used; it
 --- controls whether the file's read-only attribute is set or cleared.
 --- The other bits are currently unused. For compatibility with Go 1.12
 --- and earlier, use a non-zero mode. Use mode 0o400 for a read-only
 --- file and 0o600 for a readable+writable file.
---- 
+---
 --- On Plan 9, the mode's permission bits, [ModeAppend], [ModeExclusive],
 --- and [ModeTemporary] are used.
 ---@param name string
@@ -674,29 +674,29 @@ function os.File:Chmod(mode) end
 
 --- SetDeadline sets the read and write deadlines for a File.
 --- It is equivalent to calling both SetReadDeadline and SetWriteDeadline.
---- 
+---
 --- Only some kinds of files support setting a deadline. Calls to SetDeadline
 --- for files that do not support deadlines will return ErrNoDeadline.
 --- On most systems ordinary files do not support deadlines, but pipes do.
---- 
+---
 --- A deadline is an absolute time after which I/O operations fail with an
 --- error instead of blocking. The deadline applies to all future and pending
 --- I/O, not just the immediately following call to Read or Write.
 --- After a deadline has been exceeded, the connection can be refreshed
 --- by setting a deadline in the future.
---- 
+---
 --- If the deadline is exceeded a call to Read or Write or to other I/O
 --- methods will return an error that wraps ErrDeadlineExceeded.
 --- This can be tested using errors.Is(err, os.ErrDeadlineExceeded).
 --- That error implements the Timeout method, and calling the Timeout
 --- method will return true, but there are other possible errors for which
 --- the Timeout will return true even if the deadline has not been exceeded.
---- 
+---
 --- An idle timeout can be implemented by repeatedly extending
 --- the deadline after successful Read or Write calls.
---- 
+---
 --- A zero value for t means I/O operations will not time out.
----@param t Time
+---@param t time.Time
 ---@return any
 function os.File:SetDeadline(t) end
 
@@ -704,7 +704,7 @@ function os.File:SetDeadline(t) end
 --- currently-blocked Read call.
 --- A zero value for t means Read will not time out.
 --- Not all files support setting deadlines; see SetDeadline.
----@param t Time
+---@param t time.Time
 ---@return any
 function os.File:SetReadDeadline(t) end
 
@@ -714,7 +714,7 @@ function os.File:SetReadDeadline(t) end
 --- some of the data was successfully written.
 --- A zero value for t means Write will not time out.
 --- Not all files support setting deadlines; see SetDeadline.
----@param t Time
+---@param t time.Time
 ---@return any
 function os.File:SetWriteDeadline(t) end
 
@@ -729,23 +729,23 @@ function os.File:SyscallConn() end
 --- If f is garbage collected, a finalizer may close the descriptor,
 --- making it invalid; see [runtime.SetFinalizer] for more information on when
 --- a finalizer might be run.
---- 
+---
 --- Do not close the returned descriptor; that could cause a later
 --- close of f to close an unrelated descriptor.
---- 
+---
 --- Fd's behavior differs on some platforms:
---- 
+---
 ---   - On Unix and Windows, [File.SetDeadline] methods will stop working.
 ---   - On Windows, the file descriptor will be disassociated from the
 ---     Go runtime I/O completion port if there are no concurrent I/O
 ---     operations on the file.
---- 
+---
 --- For most uses prefer the f.SyscallConn method.
 ---@return uintptr
 function os.File:Fd() end
 
 --- DirFS returns a file system (an fs.FS) for the tree of files rooted at the directory dir.
---- 
+---
 --- Note that DirFS("/prefix") only guarantees that the Open calls it makes to the
 --- operating system will begin with "/prefix": DirFS("/prefix").Open("file") is the
 --- same as os.Open("/prefix/file"). So if /prefix/file is a symbolic link pointing outside
@@ -754,11 +754,11 @@ function os.File:Fd() end
 --- DirFS("prefix"), will be affected by later calls to Chdir. DirFS is therefore not
 --- a general substitute for a chroot-style security mechanism when the directory tree
 --- contains arbitrary content.
---- 
+---
 --- Use [Root.FS] to obtain a fs.FS that prevents escapes from the tree via symbolic links.
---- 
+---
 --- The directory dir must not be "".
---- 
+---
 --- The result implements [io/fs.StatFS], [io/fs.ReadFileFS], [io/fs.ReadDirFS], and
 --- [io/fs.ReadLinkFS].
 ---@param dir string
@@ -797,7 +797,7 @@ function os.File:Close() end
 --- If the file is a symbolic link, it changes the uid and gid of the link's target.
 --- A uid or gid of -1 means to not change that value.
 --- If there is an error, it will be of type [*PathError].
---- 
+---
 --- On Windows or Plan 9, Chown always returns the [syscall.EWINDOWS] or
 --- [syscall.EPLAN9] error, wrapped in [*PathError].
 ---@param name string
@@ -809,7 +809,7 @@ function os.Chown(name, uid, gid) end
 --- Lchown changes the numeric uid and gid of the named file.
 --- If the file is a symbolic link, it changes the uid and gid of the link itself.
 --- If there is an error, it will be of type [*PathError].
---- 
+---
 --- On Windows, it always returns the [syscall.EWINDOWS] error, wrapped
 --- in [*PathError].
 ---@param name string
@@ -820,7 +820,7 @@ function os.Lchown(name, uid, gid) end
 
 --- Chown changes the numeric uid and gid of the named file.
 --- If there is an error, it will be of type [*PathError].
---- 
+---
 --- On Windows, it always returns the [syscall.EWINDOWS] error, wrapped
 --- in [*PathError].
 ---@param uid integer
@@ -844,13 +844,13 @@ function os.File:Sync() end
 --- Chtimes changes the access and modification times of the named
 --- file, similar to the Unix utime() or utimes() functions.
 --- A zero [time.Time] value will leave the corresponding file time unchanged.
---- 
+---
 --- The underlying filesystem may truncate or round the values to a
 --- less precise time unit.
 --- If there is an error, it will be of type [*PathError].
 ---@param name string
----@param atime Time
----@param mtime Time
+---@param atime time.Time
+---@param mtime time.Time
 ---@return any
 function os.Chtimes(name, atime, mtime) end
 
@@ -906,7 +906,7 @@ function os.Symlink(oldname, newname) end
 --- current directory. If the current directory can be
 --- reached via multiple paths (due to symbolic links),
 --- Getwd may return any one of them.
---- 
+---
 --- On Unix platforms, if the environment variable PWD
 --- provides an absolute name, and it is a name of the
 --- current directory, it is returned.
@@ -941,31 +941,31 @@ function os.RemoveAll(path) end
 function os.IsPathSeparator(c) end
 
 --- Getuid returns the numeric user id of the caller.
---- 
+---
 --- On Windows, it returns -1.
 ---@return integer
 function os.Getuid() end
 
 --- Geteuid returns the numeric effective user id of the caller.
---- 
+---
 --- On Windows, it returns -1.
 ---@return integer
 function os.Geteuid() end
 
 --- Getgid returns the numeric group id of the caller.
---- 
+---
 --- On Windows, it returns -1.
 ---@return integer
 function os.Getgid() end
 
 --- Getegid returns the numeric effective group id of the caller.
---- 
+---
 --- On Windows, it returns -1.
 ---@return integer
 function os.Getegid() end
 
 --- Getgroups returns a list of the numeric ids of groups that the caller belongs to.
---- 
+---
 --- On Windows, it returns [syscall.EWINDOWS]. See the [os/user] package
 --- for a possible alternative.
 ---@return integer[]
@@ -975,17 +975,17 @@ function os.Getgroups() end
 --- Exit causes the current program to exit with the given status code.
 --- Conventionally, code zero indicates success, non-zero an error.
 --- The program terminates immediately; deferred functions are not run.
---- 
+---
 --- For portability, the status code should be in the range [0, 125].
 ---@param code integer
 function os.Exit(code) end
 
 --- OpenInRoot opens the file name in the directory dir.
 --- It is equivalent to OpenRoot(dir) followed by opening the file in the root.
---- 
+---
 --- OpenInRoot returns an error if any component of the name
 --- references a location outside of dir.
---- 
+---
 --- See [Root] for details and limitations.
 ---@param dir string
 ---@param name string
@@ -994,27 +994,27 @@ function os.Exit(code) end
 function os.OpenInRoot(dir, name) end
 
 --- Root may be used to only access files within a single directory tree.
---- 
+---
 --- Methods on Root can only access files and directories beneath a root directory.
 --- If any component of a file name passed to a method of Root references a location
 --- outside the root, the method returns an error.
 --- File names may reference the directory itself (.).
---- 
+---
 --- Methods on Root will follow symbolic links, but symbolic links may not
 --- reference a location outside the root.
 --- Symbolic links must not be absolute.
---- 
+---
 --- Methods on Root do not prohibit traversal of filesystem boundaries,
 --- Linux bind mounts, /proc special files, or access to Unix device files.
---- 
+---
 --- Methods on Root are safe to be used from multiple goroutines simultaneously.
---- 
+---
 --- On most platforms, creating a Root opens a file descriptor or handle referencing
 --- the directory. If the directory is moved, methods on Root reference the original
 --- directory in its new location.
---- 
+---
 --- Root's behavior differs on some platforms:
---- 
+---
 ---   - When GOOS=windows, file names may not reference Windows reserved device names
 ---     such as NUL and COM1.
 ---   - On Unix, [Root.Chmod], [Root.Chown], and [Root.Chtimes] are vulnerable to a race condition.
@@ -1038,7 +1038,7 @@ function os.OpenInRoot(dir, name) end
 function os.OpenRoot(name) end
 
 --- Name returns the name of the directory presented to OpenRoot.
---- 
+---
 --- It is safe to call Name after [Close].
 ---@return string
 function os.Root:Name() end
@@ -1064,7 +1064,7 @@ function os.Root:Create(name) end
 
 --- OpenFile opens the named file in the root.
 --- See [OpenFile] for more details.
---- 
+---
 --- If perm contains bits other than the nine least-significant bits (0o777),
 --- OpenFile returns an error.
 ---@param name string
@@ -1091,7 +1091,7 @@ function os.Root:Chmod(name, mode) end
 --- Mkdir creates a new directory in the root
 --- with the specified name and permission bits (before umask).
 --- See [Mkdir] for more details.
---- 
+---
 --- If perm contains bits other than the nine least-significant bits (0o777),
 --- Mkdir returns an error.
 ---@param name string
@@ -1101,7 +1101,7 @@ function os.Root:Mkdir(name, perm) end
 
 --- MkdirAll creates a new directory in the root, along with any necessary parents.
 --- See [MkdirAll] for more details.
---- 
+---
 --- If perm contains bits other than the nine least-significant bits (0o777),
 --- MkdirAll returns an error.
 ---@param name string
@@ -1128,8 +1128,8 @@ function os.Root:Lchown(name, uid, gid) end
 --- Chtimes changes the access and modification times of the named file in the root.
 --- See [Chtimes] for more details.
 ---@param name string
----@param atime Time
----@param mtime Time
+---@param atime time.Time
+---@param mtime time.Time
 ---@return any
 function os.Root:Chtimes(name, atime, mtime) end
 
@@ -1179,10 +1179,10 @@ function os.Root:Rename(oldname, newname) end
 --- Link creates newname as a hard link to the oldname file.
 --- Both paths are relative to the root.
 --- See [Link] for more details.
---- 
+---
 --- If oldname is a symbolic link, Link creates new link to oldname and not its target.
 --- This behavior may differ from that of [Link] on some platforms.
---- 
+---
 --- When GOOS=js, Link returns an error if oldname is a symbolic link.
 ---@param oldname string
 ---@param newname string
@@ -1191,10 +1191,10 @@ function os.Root:Link(oldname, newname) end
 
 --- Symlink creates newname as a symbolic link to oldname.
 --- See [Symlink] for more details.
---- 
+---
 --- Symlink does not validate oldname,
 --- which may reference a location outside the root.
---- 
+---
 --- On Windows, a directory link is created if oldname references
 --- a directory within the root. Otherwise a file link is created.
 ---@param oldname string
@@ -1218,7 +1218,7 @@ function os.Root:ReadFile(name) end
 function os.Root:WriteFile(name, data, perm) end
 
 --- FS returns a file system (an fs.FS) for the tree of files in the root.
---- 
+---
 --- The result implements [io/fs.StatFS], [io/fs.ReadFileFS],
 --- [io/fs.ReadDirFS], and [io/fs.ReadLinkFS].
 ---@return FS
@@ -1235,7 +1235,7 @@ function os.Stat(name) end
 --- If the file is a symbolic link, the returned FileInfo
 --- describes the symbolic link. Lstat makes no attempt to follow the link.
 --- If there is an error, it will be of type [*PathError].
---- 
+---
 --- On Windows, if the file is a reparse point that is a surrogate for another
 --- named entity (such as a symbolic link or mounted folder), the returned
 --- FileInfo describes the reparse point, and makes no attempt to resolve it.
@@ -1289,7 +1289,7 @@ function os.MkdirTemp(dir, pattern) end
 function os.Getpagesize() end
 
 --- File represents an open file descriptor.
---- 
+---
 --- The methods of File are safe for concurrent use.
 ---@class os.File
 
@@ -1313,4 +1313,3 @@ function os.Getpagesize() end
 ---@param fi2 os.FileInfo
 ---@return boolean
 function os.SameFile(fi1, fi2) end
-

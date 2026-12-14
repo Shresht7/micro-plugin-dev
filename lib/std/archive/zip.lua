@@ -46,7 +46,7 @@ function zip.ReadCloser:Open(name) end
 ---@field ReaderVersion integer
 ---@field Flags integer
 ---@field Method integer Method is the compression method. If zero, Store is used.
----@field Modified Time Modified is the modified time of the file. When reading, an extended timestamp is preferred over the legacy MS-DOS date field, and the offset between the times is used as the timezone. If only the MS-DOS date is present, the timezone is assumed to be UTC. When writing, an extended timestamp (which is timezone-agnostic) is always emitted. The legacy MS-DOS date field is encoded according to the location of the Modified time.
+---@field Modified time.Time Modified is the modified time of the file. When reading, an extended timestamp is preferred over the legacy MS-DOS date field, and the offset between the times is used as the timezone. If only the MS-DOS date is present, the timezone is assumed to be UTC. When writing, an extended timestamp (which is timezone-agnostic) is always emitted. The legacy MS-DOS date field is encoded according to the location of the Modified time.
 ---@field ModifiedTime integer ModifiedTime is an MS-DOS-encoded time. Deprecated: Use Modified instead.
 ---@field ModifiedDate integer ModifiedDate is an MS-DOS-encoded date. Deprecated: Use Modified instead.
 ---@field CRC32 integer CRC32 is the CRC32 checksum of the file content.
@@ -63,16 +63,16 @@ function zip.File:FileInfo() end
 
 --- ModTime returns the modification time in UTC using the legacy
 --- [ModifiedDate] and [ModifiedTime] fields.
---- 
+---
 --- Deprecated: Use [Modified] instead.
----@return Time
+---@return time.Time
 function zip.File:ModTime() end
 
 --- SetModTime sets the [Modified], [ModifiedTime], and [ModifiedDate] fields
 --- to the given time in UTC.
---- 
+---
 --- Deprecated: Use [Modified] instead.
----@param t Time
+---@param t time.Time
 function zip.File:SetModTime(t) end
 
 --- Mode returns the permission and mode bits for the [FileHeader].
@@ -84,7 +84,7 @@ function zip.File:Mode() end
 function zip.File:SetMode(mode) end
 
 --- OpenReader will open the Zip file specified by name and return a ReadCloser.
---- 
+---
 --- If any file inside the archive uses a non-local name
 --- (as defined by [filepath.IsLocal]) or a name containing backslashes
 --- and the GODEBUG environment variable contains `zipinsecurepath=0`,
@@ -99,7 +99,7 @@ function zip.OpenReader(name) end
 
 --- NewReader returns a new [Reader] reading from r, which is assumed to
 --- have the given size in bytes.
---- 
+---
 --- If any file inside the archive uses a non-local name
 --- (as defined by [filepath.IsLocal]) or a name containing backslashes
 --- and the GODEBUG environment variable contains `zipinsecurepath=0`,
@@ -126,7 +126,7 @@ function zip.ReadCloser:Close() end
 
 --- DataOffset returns the offset of the file's possibly-compressed
 --- data, relative to the beginning of the zip file.
---- 
+---
 --- Most callers should instead use [File.Open], which transparently
 --- decompresses data and verifies checksums.
 ---@return integer offset
@@ -190,7 +190,7 @@ zip.Deflate = 8
 
 --- FileHeader describes a file within a ZIP file.
 --- See the [ZIP specification] for details.
---- 
+---
 --- [ZIP specification]: https://support.pkware.com/pkzip/appnote
 ---@class zip.FileHeader
 ---@field Name string Name is the name of the file. It must be a relative path, not start with a drive letter (such as "C:"), and must use forward slashes instead of back slashes. A trailing slash indicates that this file is a directory and should have no data.
@@ -200,7 +200,7 @@ zip.Deflate = 8
 ---@field ReaderVersion integer
 ---@field Flags integer
 ---@field Method integer Method is the compression method. If zero, Store is used.
----@field Modified Time Modified is the modified time of the file. When reading, an extended timestamp is preferred over the legacy MS-DOS date field, and the offset between the times is used as the timezone. If only the MS-DOS date is present, the timezone is assumed to be UTC. When writing, an extended timestamp (which is timezone-agnostic) is always emitted. The legacy MS-DOS date field is encoded according to the location of the Modified time.
+---@field Modified time.Time Modified is the modified time of the file. When reading, an extended timestamp is preferred over the legacy MS-DOS date field, and the offset between the times is used as the timezone. If only the MS-DOS date is present, the timezone is assumed to be UTC. When writing, an extended timestamp (which is timezone-agnostic) is always emitted. The legacy MS-DOS date field is encoded according to the location of the Modified time.
 ---@field ModifiedTime integer ModifiedTime is an MS-DOS-encoded time. Deprecated: Use Modified instead.
 ---@field ModifiedDate integer ModifiedDate is an MS-DOS-encoded date. Deprecated: Use Modified instead.
 ---@field CRC32 integer CRC32 is the CRC32 checksum of the file content.
@@ -229,16 +229,16 @@ function zip.FileInfoHeader(fi) end
 
 --- ModTime returns the modification time in UTC using the legacy
 --- [ModifiedDate] and [ModifiedTime] fields.
---- 
+---
 --- Deprecated: Use [Modified] instead.
----@return Time
+---@return time.Time
 function zip.FileHeader:ModTime() end
 
 --- SetModTime sets the [Modified], [ModifiedTime], and [ModifiedDate] fields
 --- to the given time in UTC.
---- 
+---
 --- Deprecated: Use [Modified] instead.
----@param t Time
+---@param t time.Time
 function zip.FileHeader:SetModTime(t) end
 
 --- Mode returns the permission and mode bits for the [FileHeader].
@@ -253,7 +253,7 @@ function zip.FileHeader:SetMode(mode) end
 ---@class zip.Writer
 
 --- NewWriter returns a new [Writer] writing a zip file to w.
---- 
+---
 --- Note that the exact bytes written to w are not covered by the Go 1
 --- compatibility promise. Callers, including tests, should not depend on the
 --- exact written bytes.
@@ -302,7 +302,7 @@ function zip.Writer:Create(name) end
 --- CreateHeader adds a file to the zip archive using the provided [FileHeader]
 --- for the file metadata. [Writer] takes ownership of fh and may mutate
 --- its fields. The caller must not modify fh after calling [Writer.CreateHeader].
---- 
+---
 --- This returns a [Writer] to which the file contents should be written.
 --- The file's contents must be written to the io.Writer before the next
 --- call to [Writer.Create], [Writer.CreateHeader], [Writer.CreateRaw], or [Writer.Close].
@@ -315,9 +315,9 @@ function zip.Writer:CreateHeader(fh) end
 --- returns a [Writer] to which the file contents should be written. The file's
 --- contents must be written to the io.Writer before the next call to [Writer.Create],
 --- [Writer.CreateHeader], [Writer.CreateRaw], or [Writer.Close].
---- 
+---
 --- In contrast to [Writer.CreateHeader], the bytes passed to Writer are not compressed.
---- 
+---
 --- CreateRaw's argument is stored in w. If the argument is a pointer to the embedded
 --- [FileHeader] in a [File] obtained from a [Reader] created from in-memory data,
 --- then w will refer to all of that memory.
@@ -345,4 +345,3 @@ function zip.Writer:RegisterCompressor(method, comp) end
 ---@param fsys FS
 ---@return any
 function zip.Writer:AddFS(fsys) end
-

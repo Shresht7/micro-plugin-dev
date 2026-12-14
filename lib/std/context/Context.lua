@@ -10,7 +10,7 @@ local Context = {}
 --- Deadline returns the time when work done on behalf of this context
 --- should be canceled. Deadline returns ok==false when no deadline is
 --- set. Successive calls to Deadline return the same results.
----@return Time deadline
+---@return time.Time deadline
 ---@return boolean ok
 function Context:Deadline() end
 

@@ -41,12 +41,12 @@ net.UnixListener = {}
 ---
 --- It is safe to call Dialer's methods concurrently.
 ---@class net.Dialer
----@field Timeout Duration Timeout is the maximum amount of time a dial will wait for a connect to complete. If Deadline is also set, it may fail earlier. The default is no timeout. When using TCP and dialing a host name with multiple IP addresses, the timeout may be divided between them. With or without a timeout, the operating system may impose its own earlier timeout. For instance, TCP timeouts are often around 3 minutes.
----@field Deadline Time Deadline is the absolute point in time after which dials will fail. If Timeout is set, it may fail earlier. Zero means no deadline, or dependent on the operating system as with the Timeout option.
+---@field Timeout time.Duration Timeout is the maximum amount of time a dial will wait for a connect to complete. If Deadline is also set, it may fail earlier. The default is no timeout. When using TCP and dialing a host name with multiple IP addresses, the timeout may be divided between them. With or without a timeout, the operating system may impose its own earlier timeout. For instance, TCP timeouts are often around 3 minutes.
+---@field Deadline time.Time Deadline is the absolute point in time after which dials will fail. If Timeout is set, it may fail earlier. Zero means no deadline, or dependent on the operating system as with the Timeout option.
 ---@field LocalAddr net.Addr LocalAddr is the local address to use when dialing an address. The address must be of a compatible type for the network being dialed. If nil, a local address is automatically chosen.
 ---@field DualStack boolean DualStack previously enabled RFC 6555 Fast Fallback support, also known as "Happy Eyeballs", in which IPv4 is tried soon if IPv6 appears to be misconfigured and hanging. Deprecated: Fast Fallback is enabled by default. To disable, set FallbackDelay to a negative value.
----@field FallbackDelay Duration FallbackDelay specifies the length of time to wait before spawning a RFC 6555 Fast Fallback connection. When dialing "tcp" and both IPv6 and IPv4 addresses are available, the address family of the first resolved address is treated as the primary. After FallbackDelay, a connection attempt to the other address family is started if the primary connection has not yet succeeded. If zero, a default delay of 300ms is used. A negative value disables Fast Fallback support.
----@field KeepAlive Duration KeepAlive specifies the interval between keep-alive probes for an active network connection. KeepAlive is ignored if KeepAliveConfig.Enable is true. If zero, keep-alive probes are sent with a default value (currently 15 seconds), if supported by the protocol and operating system. Network protocols or operating systems that do not support keep-alive ignore this field. If negative, keep-alive probes are disabled.
+---@field FallbackDelay time.Duration FallbackDelay specifies the length of time to wait before spawning a RFC 6555 Fast Fallback connection. When dialing "tcp" and both IPv6 and IPv4 addresses are available, the address family of the first resolved address is treated as the primary. After FallbackDelay, a connection attempt to the other address family is started if the primary connection has not yet succeeded. If zero, a default delay of 300ms is used. A negative value disables Fast Fallback support.
+---@field KeepAlive time.Duration KeepAlive specifies the interval between keep-alive probes for an active network connection. KeepAlive is ignored if KeepAliveConfig.Enable is true. If zero, keep-alive probes are sent with a default value (currently 15 seconds), if supported by the protocol and operating system. Network protocols or operating systems that do not support keep-alive ignore this field. If negative, keep-alive probes are disabled.
 ---@field KeepAliveConfig net.KeepAliveConfig KeepAliveConfig specifies the keep-alive probe configuration for an active network connection, when supported by the protocol and operating system. If KeepAliveConfig.Enable is true, keep-alive probes are enabled. If KeepAliveConfig.Enable is false and KeepAlive is negative, keep-alive probes are disabled.
 ---@field Resolver net.Resolver Resolver optionally specifies an alternate resolver to use.
 ---@field Cancel any Cancel is an optional channel whose closure indicates that the dial should be canceled. Not all types of dials support cancellation. Deprecated: Use DialContext instead.
@@ -135,7 +135,7 @@ function net.Dial(network, address) end
 --- parameters.
 ---@param network string
 ---@param address string
----@param timeout Duration
+---@param timeout time.Duration
 ---@return net.Conn
 ---@return any
 function net.DialTimeout(network, address, timeout) end
@@ -245,7 +245,7 @@ function net.Dialer:DialUnix(ctx, network, laddr, raddr) end
 --- ListenConfig contains options for listening to an address.
 ---@class net.ListenConfig
 ---@field Control fun(network: string, address: string, c: RawConn): any If Control is not nil, it is called after creating the network connection but before binding it to the operating system. Network and address parameters passed to Control function are not necessarily the ones passed to Listen. Calling Listen with TCP networks will cause the Control function to be called with "tcp4" or "tcp6", UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6", and other known networks are passed as-is.
----@field KeepAlive Duration KeepAlive specifies the keep-alive period for network connections accepted by this listener. KeepAlive is ignored if KeepAliveConfig.Enable is true. If zero, keep-alive are enabled if supported by the protocol and operating system. Network protocols or operating systems that do not support keep-alive ignore this field. If negative, keep-alive are disabled.
+---@field KeepAlive time.Duration KeepAlive specifies the keep-alive period for network connections accepted by this listener. KeepAlive is ignored if KeepAliveConfig.Enable is true. If zero, keep-alive are enabled if supported by the protocol and operating system. Network protocols or operating systems that do not support keep-alive ignore this field. If negative, keep-alive are disabled.
 ---@field KeepAliveConfig net.KeepAliveConfig KeepAliveConfig specifies the keep-alive probe configuration for an active network connection, when supported by the protocol and operating system. If KeepAliveConfig.Enable is true, keep-alive probes are enabled. If KeepAliveConfig.Enable is false and KeepAlive is negative, keep-alive probes are disabled.
 
 --- MultipathTCP reports whether MPTCP will be used.
@@ -729,17 +729,17 @@ function net.IPConn:LocalAddr() end
 function net.IPConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.IPConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.IPConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.IPConn:SetWriteDeadline(t) end
 
@@ -1262,14 +1262,14 @@ function net.Conn:RemoteAddr() end
 --- the deadline after successful Read or Write calls.
 ---
 --- A zero value for t means I/O operations will not time out.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.Conn:SetDeadline(t) end
 
 --- SetReadDeadline sets the deadline for future Read calls
 --- and any currently-blocked Read call.
 --- A zero value for t means Read will not time out.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.Conn:SetReadDeadline(t) end
 
@@ -1278,7 +1278,7 @@ function net.Conn:SetReadDeadline(t) end
 --- Even if write times out, it may return n > 0, indicating that
 --- some of the data was successfully written.
 --- A zero value for t means Write will not time out.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.Conn:SetWriteDeadline(t) end
 
@@ -1342,14 +1342,14 @@ function net.PacketConn:LocalAddr() end
 --- the deadline after successful ReadFrom or WriteTo calls.
 ---
 --- A zero value for t means I/O operations will not time out.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.PacketConn:SetDeadline(t) end
 
 --- SetReadDeadline sets the deadline for future ReadFrom calls
 --- and any currently-blocked ReadFrom call.
 --- A zero value for t means ReadFrom will not time out.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.PacketConn:SetReadDeadline(t) end
 
@@ -1358,7 +1358,7 @@ function net.PacketConn:SetReadDeadline(t) end
 --- Even if write times out, it may return n > 0, indicating that
 --- some of the data was successfully written.
 --- A zero value for t means WriteTo will not time out.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.PacketConn:SetWriteDeadline(t) end
 
@@ -1631,17 +1631,17 @@ function net.TCPConn:LocalAddr() end
 function net.TCPConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.TCPConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.TCPConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.TCPConn:SetWriteDeadline(t) end
 
@@ -1689,8 +1689,8 @@ function net.TCPConn:File() end
 --- and Count to a negative value, or vice-versa.
 ---@class net.KeepAliveConfig
 ---@field Enable boolean If Enable is true, keep-alive probes are enabled.
----@field Idle Duration Idle is the time that the connection must be idle before the first keep-alive probe is sent. If zero, a default value of 15 seconds is used.
----@field Interval Duration Interval is the time between keep-alive probes. If zero, a default value of 15 seconds is used.
+---@field Idle time.Duration Idle is the time that the connection must be idle before the first keep-alive probe is sent. If zero, a default value of 15 seconds is used.
+---@field Interval time.Duration Interval is the time between keep-alive probes. If zero, a default value of 15 seconds is used.
 ---@field Count integer Count is the maximum number of keep-alive probes that can go unanswered before dropping a connection. If zero, a default value of 9 is used.
 
 --- SyscallConn returns a raw network connection.
@@ -1750,7 +1750,7 @@ function net.TCPConn:SetKeepAlive(keepalive) end
 ---
 --- Note that calling this method on Windows prior to Windows 10 version 1709
 --- will reset the KeepAliveInterval to the default system value, which is normally 1 second.
----@param d Duration
+---@param d time.Duration
 ---@return any
 function net.TCPConn:SetKeepAlivePeriod(d) end
 
@@ -1827,7 +1827,7 @@ function net.TCPListener:Addr() end
 
 --- SetDeadline sets the deadline associated with the listener.
 --- A zero time value disables the deadline.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.TCPListener:SetDeadline(t) end
 
@@ -1947,17 +1947,17 @@ function net.UDPConn:LocalAddr() end
 function net.UDPConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.UDPConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.UDPConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.UDPConn:SetWriteDeadline(t) end
 
@@ -2211,17 +2211,17 @@ function net.UnixConn:LocalAddr() end
 function net.UnixConn:RemoteAddr() end
 
 --- SetDeadline implements the Conn SetDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.UnixConn:SetDeadline(t) end
 
 --- SetReadDeadline implements the Conn SetReadDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.UnixConn:SetReadDeadline(t) end
 
 --- SetWriteDeadline implements the Conn SetWriteDeadline method.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.UnixConn:SetWriteDeadline(t) end
 
@@ -2377,7 +2377,7 @@ function net.UnixListener:Addr() end
 
 --- SetDeadline sets the deadline associated with the listener.
 --- A zero time value disables the deadline.
----@param t Time
+---@param t time.Time
 ---@return any
 function net.UnixListener:SetDeadline(t) end
 

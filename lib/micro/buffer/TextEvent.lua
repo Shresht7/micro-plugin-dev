@@ -5,5 +5,5 @@
 ---@field C Cursor
 ---@field EventType integer
 ---@field Deltas Delta[]
----@field Time Time
+---@field time.Time time.Time
 local TextEvent = {}
