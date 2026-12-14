@@ -1,8 +1,5 @@
 # `micro-plugin-dev`
 
-> [!WARNING]
-> Very Work-in-Progress.
-
 Type Definitions for the [Micro text editor plugins API][micro-plugins-md]
 
 Provides IntelliSense, AutoComplete and DX when building Micro plugins in VS Code.
@@ -32,6 +29,10 @@ The Lua files in this repository are editor metadata, not runtime plugin code.
 Keep them aligned with the API Micro actually exposes to Lua. [`go-luacats`][go-luacats]
 reads Go declarations, but does not know which symbols Micro binds into Lua, so
 generated output may need to be curated. Existing output files are overwritten.
+
+Standard-library stubs under `lib/std` are curated against Micro's Lua bridge
+(`internal/lua/lua.go`), and Micro module stubs under `micro/` / `lib/micro/`
+are aligned to Micro's Lua exports / API shape (not raw Go declarations).
 
 Install `go-luacats` using the instructions in its README before running these commands.
 
