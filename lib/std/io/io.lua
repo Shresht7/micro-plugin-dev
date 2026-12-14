@@ -1,46 +1,14 @@
 ---@meta
 
+--- Go io package bindings exposed by Micro.
 ---@class io
+---@field EOF any
+---@field ErrClosedPipe any
+---@field ErrNoProgress any
+---@field ErrShortBuffer any
+---@field ErrShortWrite any
+---@field ErrUnexpectedEOF any
 io = {}
-
-io.Reader = {}
-io.Writer = {}
-io.Closer = {}
-io.Seeker = {}
-io.ReadWriter = {}
-io.WriteCloser = {}
-io.ReadWriteCloser = {}
-io.ReadSeeker = {}
-io.ReadSeekCloser = {}
-io.WriteSeeker = {}
-io.ReadWriteSeeker = {}
-io.ReaderFrom = {}
-io.WriterTo = {}
-io.ReaderAt = {}
-io.WriterAt = {}
-io.ByteReader = {}
-io.ByteScanner = {}
-io.ByteWriter = {}
-io.RuneReader = {}
-io.RuneScanner = {}
-io.StringWriter = {}
-io.LimitedReader = {}
-io.SectionReader = {}
-io.OffsetWriter = {}
-io.PipeReader = {}
-io.PipeWriter = {}
-
---- Seek whence values.
----@type integer
-io.SeekStart = 0
-
---- Seek whence values.
----@type integer
-io.SeekCurrent = 1
-
---- Seek whence values.
----@type integer
-io.SeekEnd = 2
 
 --- Reader is the interface that wraps the basic Read method.
 --- 
@@ -74,11 +42,12 @@ io.SeekEnd = 2
 --- 
 --- Implementations must not retain p.
 ---@class io.Reader
+local Reader = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.Reader:Read(p) end
+function Reader:Read(p) end
 
 --- Writer is the interface that wraps the basic Write method.
 --- 
@@ -90,20 +59,22 @@ function io.Reader:Read(p) end
 --- 
 --- Implementations must not retain p.
 ---@class io.Writer
+local Writer = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.Writer:Write(p) end
+function Writer:Write(p) end
 
 --- Closer is the interface that wraps the basic Close method.
 --- 
 --- The behavior of Close after the first call is undefined.
 --- Specific implementations may document their own behavior.
 ---@class io.Closer
+local Closer = {}
 
 ---@return any
-function io.Closer:Close() end
+function Closer:Close() end
 
 --- Seeker is the interface that wraps the basic Seek method.
 --- 
@@ -121,25 +92,27 @@ function io.Closer:Close() end
 --- the size of the underlying object the behavior of subsequent I/O operations
 --- is implementation-dependent.
 ---@class io.Seeker
+local Seeker = {}
 
 ---@param offset integer
 ---@param whence integer
 ---@return integer
 ---@return any
-function io.Seeker:Seek(offset, whence) end
+function Seeker:Seek(offset, whence) end
 
 --- ReadWriter is the interface that groups the basic Read and Write methods.
 ---@class io.ReadWriter
+local ReadWriter = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadWriter:Read(p) end
+function ReadWriter:Read(p) end
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadWriter:Write(p) end
+function ReadWriter:Write(p) end
 
 --- ReadCloser is the interface that groups the basic Read and Close methods.
 ---@class io.ReadCloser: io.Reader
@@ -155,95 +128,101 @@ function ReadCloser:Close() end
 
 --- WriteCloser is the interface that groups the basic Write and Close methods.
 ---@class io.WriteCloser
+local WriteCloser = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.WriteCloser:Write(p) end
+function WriteCloser:Write(p) end
 
 ---@return any
-function io.WriteCloser:Close() end
+function WriteCloser:Close() end
 
 --- ReadWriteCloser is the interface that groups the basic Read, Write and Close methods.
 ---@class io.ReadWriteCloser
+local ReadWriteCloser = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadWriteCloser:Read(p) end
+function ReadWriteCloser:Read(p) end
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadWriteCloser:Write(p) end
+function ReadWriteCloser:Write(p) end
 
 ---@return any
-function io.ReadWriteCloser:Close() end
+function ReadWriteCloser:Close() end
 
 --- ReadSeeker is the interface that groups the basic Read and Seek methods.
 ---@class io.ReadSeeker
+local ReadSeeker = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadSeeker:Read(p) end
+function ReadSeeker:Read(p) end
 
 ---@param offset integer
 ---@param whence integer
 ---@return integer
 ---@return any
-function io.ReadSeeker:Seek(offset, whence) end
+function ReadSeeker:Seek(offset, whence) end
 
 --- ReadSeekCloser is the interface that groups the basic Read, Seek and Close
 --- methods.
 ---@class io.ReadSeekCloser
+local ReadSeekCloser = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadSeekCloser:Read(p) end
+function ReadSeekCloser:Read(p) end
 
 ---@param offset integer
 ---@param whence integer
 ---@return integer
 ---@return any
-function io.ReadSeekCloser:Seek(offset, whence) end
+function ReadSeekCloser:Seek(offset, whence) end
 
 ---@return any
-function io.ReadSeekCloser:Close() end
+function ReadSeekCloser:Close() end
 
 --- WriteSeeker is the interface that groups the basic Write and Seek methods.
 ---@class io.WriteSeeker
+local WriteSeeker = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.WriteSeeker:Write(p) end
+function WriteSeeker:Write(p) end
 
 ---@param offset integer
 ---@param whence integer
 ---@return integer
 ---@return any
-function io.WriteSeeker:Seek(offset, whence) end
+function WriteSeeker:Seek(offset, whence) end
 
 --- ReadWriteSeeker is the interface that groups the basic Read, Write and Seek methods.
 ---@class io.ReadWriteSeeker
+local ReadWriteSeeker = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadWriteSeeker:Read(p) end
+function ReadWriteSeeker:Read(p) end
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.ReadWriteSeeker:Write(p) end
+function ReadWriteSeeker:Write(p) end
 
 ---@param offset integer
 ---@param whence integer
 ---@return integer
 ---@return any
-function io.ReadWriteSeeker:Seek(offset, whence) end
+function ReadWriteSeeker:Seek(offset, whence) end
 
 --- ReaderFrom is the interface that wraps the ReadFrom method.
 --- 
@@ -253,11 +232,12 @@ function io.ReadWriteSeeker:Seek(offset, whence) end
 --- 
 --- The [Copy] function uses [ReaderFrom] if available.
 ---@class io.ReaderFrom
+local ReaderFrom = {}
 
 ---@param r io.Reader
 ---@return integer n
 ---@return any err
-function io.ReaderFrom:ReadFrom(r) end
+function ReaderFrom:ReadFrom(r) end
 
 --- WriterTo is the interface that wraps the WriteTo method.
 --- 
@@ -267,11 +247,12 @@ function io.ReaderFrom:ReadFrom(r) end
 --- 
 --- The Copy function uses WriterTo if available.
 ---@class io.WriterTo
+local WriterTo = {}
 
 ---@param w io.Writer
 ---@return integer n
 ---@return any err
-function io.WriterTo:WriteTo(w) end
+function WriterTo:WriteTo(w) end
 
 --- ReaderAt is the interface that wraps the basic ReadAt method.
 --- 
@@ -300,12 +281,13 @@ function io.WriterTo:WriteTo(w) end
 --- 
 --- Implementations must not retain p.
 ---@class io.ReaderAt
+local ReaderAt = {}
 
 ---@param p integer[]
 ---@param off integer
 ---@return integer n
 ---@return any err
-function io.ReaderAt:ReadAt(p, off) end
+function ReaderAt:ReadAt(p, off) end
 
 --- WriterAt is the interface that wraps the basic WriteAt method.
 --- 
@@ -323,12 +305,13 @@ function io.ReaderAt:ReadAt(p, off) end
 --- 
 --- Implementations must not retain p.
 ---@class io.WriterAt
+local WriterAt = {}
 
 ---@param p integer[]
 ---@param off integer
 ---@return integer n
 ---@return any err
-function io.WriterAt:WriteAt(p, off) end
+function WriterAt:WriteAt(p, off) end
 
 --- ByteReader is the interface that wraps the ReadByte method.
 --- 
@@ -340,10 +323,11 @@ function io.WriterAt:WriteAt(p, off) end
 --- processing. A [Reader] that does not implement  ByteReader
 --- can be wrapped using bufio.NewReader to add this method.
 ---@class io.ByteReader
+local ByteReader = {}
 
 ---@return integer
 ---@return any
-function io.ByteReader:ReadByte() end
+function ByteReader:ReadByte() end
 
 --- ByteScanner is the interface that adds the UnreadByte method to the
 --- basic ReadByte method.
@@ -354,20 +338,22 @@ function io.ByteReader:ReadByte() end
 --- last-unread byte), or (in implementations that support the [Seeker] interface)
 --- seek to one byte before the current offset.
 ---@class io.ByteScanner
+local ByteScanner = {}
 
 ---@return integer
 ---@return any
-function io.ByteScanner:ReadByte() end
+function ByteScanner:ReadByte() end
 
 ---@return any
-function io.ByteScanner:UnreadByte() end
+function ByteScanner:UnreadByte() end
 
 --- ByteWriter is the interface that wraps the WriteByte method.
 ---@class io.ByteWriter
+local ByteWriter = {}
 
 ---@param c integer
 ---@return any
-function io.ByteWriter:WriteByte(c) end
+function ByteWriter:WriteByte(c) end
 
 --- RuneReader is the interface that wraps the ReadRune method.
 --- 
@@ -375,11 +361,12 @@ function io.ByteWriter:WriteByte(c) end
 --- and returns the rune and its size in bytes. If no character is
 --- available, err will be set.
 ---@class io.RuneReader
+local RuneReader = {}
 
 ---@return integer r
 ---@return integer size
 ---@return any err
-function io.RuneReader:ReadRune() end
+function RuneReader:ReadRune() end
 
 --- RuneScanner is the interface that adds the UnreadRune method to the
 --- basic ReadRune method.
@@ -390,22 +377,24 @@ function io.RuneReader:ReadRune() end
 --- last-unread rune), or (in implementations that support the [Seeker] interface)
 --- seek to the start of the rune before the current offset.
 ---@class io.RuneScanner
+local RuneScanner = {}
 
 ---@return integer r
 ---@return integer size
 ---@return any err
-function io.RuneScanner:ReadRune() end
+function RuneScanner:ReadRune() end
 
 ---@return any
-function io.RuneScanner:UnreadRune() end
+function RuneScanner:UnreadRune() end
 
 --- StringWriter is the interface that wraps the WriteString method.
 ---@class io.StringWriter
+local StringWriter = {}
 
 ---@param s string
 ---@return integer n
 ---@return any err
-function io.StringWriter:WriteString(s) end
+function StringWriter:WriteString(s) end
 
 --- WriteString writes the contents of the string s to w, which accepts a slice of bytes.
 --- If w implements [StringWriter], [StringWriter.WriteString] is invoked directly.
@@ -475,20 +464,6 @@ function io.CopyN(dst, src, n) end
 ---@return any err
 function io.Copy(dst, src) end
 
---- CopyBuffer is identical to Copy except that it stages through the
---- provided buffer (if one is required) rather than allocating a
---- temporary one. If buf is nil, one is allocated; otherwise if it has
---- zero length, CopyBuffer panics.
---- 
---- If either src implements [WriterTo] or dst implements [ReaderFrom],
---- buf will not be used to perform the copy.
----@param dst io.Writer
----@param src io.Reader
----@param buf integer[]
----@return integer written
----@return any err
-function io.CopyBuffer(dst, src, buf) end
-
 --- LimitReader returns a Reader that reads from r
 --- but stops with EOF after n bytes.
 --- The underlying implementation is a *LimitedReader.
@@ -504,11 +479,12 @@ function io.LimitReader(r, n) end
 ---@class io.LimitedReader
 ---@field R io.Reader underlying reader
 ---@field N integer max bytes remaining
+local LimitedReader = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.LimitedReader:Read(p) end
+function LimitedReader:Read(p) end
 
 --- NewSectionReader returns a [SectionReader] that reads from r
 --- starting at offset off and stops with EOF after n bytes.
@@ -521,27 +497,28 @@ function io.NewSectionReader(r, off, n) end
 --- SectionReader implements Read, Seek, and ReadAt on a section
 --- of an underlying [ReaderAt].
 ---@class io.SectionReader
+local SectionReader = {}
 
 ---@param p integer[]
 ---@return integer n
 ---@return any err
-function io.SectionReader:Read(p) end
+function SectionReader:Read(p) end
 
 ---@param offset integer
 ---@param whence integer
 ---@return integer
 ---@return any
-function io.SectionReader:Seek(offset, whence) end
+function SectionReader:Seek(offset, whence) end
 
 ---@param p integer[]
 ---@param off integer
 ---@return integer n
 ---@return any err
-function io.SectionReader:ReadAt(p, off) end
+function SectionReader:ReadAt(p, off) end
 
 --- Size returns the size of the section in bytes.
 ---@return integer
-function io.SectionReader:Size() end
+function SectionReader:Size() end
 
 --- Outer returns the underlying [ReaderAt] and offsets for the section.
 --- 
@@ -550,34 +527,7 @@ function io.SectionReader:Size() end
 ---@return io.ReaderAt r
 ---@return integer off
 ---@return integer n
-function io.SectionReader:Outer() end
-
---- An OffsetWriter maps writes at offset base to offset base+off in the underlying writer.
----@class io.OffsetWriter
-
---- NewOffsetWriter returns an [OffsetWriter] that writes to w
---- starting at offset off.
----@param w io.WriterAt
----@param off integer
----@return io.OffsetWriter
-function io.NewOffsetWriter(w, off) end
-
----@param p integer[]
----@return integer n
----@return any err
-function io.OffsetWriter:Write(p) end
-
----@param p integer[]
----@param off integer
----@return integer n
----@return any err
-function io.OffsetWriter:WriteAt(p, off) end
-
----@param offset integer
----@param whence integer
----@return integer
----@return any
-function io.OffsetWriter:Seek(offset, whence) end
+function SectionReader:Outer() end
 
 --- TeeReader returns a [Reader] that writes to w what it reads from r.
 --- All reads from r performed through it are matched with
@@ -588,14 +538,6 @@ function io.OffsetWriter:Seek(offset, whence) end
 ---@param w io.Writer
 ---@return io.Reader
 function io.TeeReader(r, w) end
-
---- NopCloser returns a [ReadCloser] with a no-op Close method wrapping
---- the provided [Reader] r.
---- If r implements [WriterTo], the returned [ReadCloser] will implement [WriterTo]
---- by forwarding calls to r.
----@param r io.Reader
----@return io.ReadCloser
-function io.NopCloser(r) end
 
 --- ReadAll reads from r until an error or EOF and returns the data it read.
 --- A successful call returns err == nil, not err == EOF. Because ReadAll is
@@ -626,6 +568,7 @@ function io.MultiWriter(...) end
 
 --- A PipeReader is the read half of a pipe.
 ---@class io.PipeReader
+local PipeReader = {}
 
 --- Read implements the standard Read interface:
 --- it reads data from the pipe, blocking until a writer
@@ -635,12 +578,12 @@ function io.MultiWriter(...) end
 ---@param data integer[]
 ---@return integer n
 ---@return any err
-function io.PipeReader:Read(data) end
+function PipeReader:Read(data) end
 
 --- Close closes the reader; subsequent writes to the
 --- write half of the pipe will return the error [ErrClosedPipe].
 ---@return any
-function io.PipeReader:Close() end
+function PipeReader:Close() end
 
 --- CloseWithError closes the reader; subsequent writes
 --- to the write half of the pipe will return the error err.
@@ -649,10 +592,11 @@ function io.PipeReader:Close() end
 --- and always returns nil.
 ---@param err any
 ---@return any
-function io.PipeReader:CloseWithError(err) end
+function PipeReader:CloseWithError(err) end
 
 --- A PipeWriter is the write half of a pipe.
 ---@class io.PipeWriter
+local PipeWriter = {}
 
 --- Write implements the standard Write interface:
 --- it writes data to the pipe, blocking until one or more readers
@@ -662,12 +606,12 @@ function io.PipeReader:CloseWithError(err) end
 ---@param data integer[]
 ---@return integer n
 ---@return any err
-function io.PipeWriter:Write(data) end
+function PipeWriter:Write(data) end
 
 --- Close closes the writer; subsequent reads from the
 --- read half of the pipe will return no bytes and EOF.
 ---@return any
-function io.PipeWriter:Close() end
+function PipeWriter:Close() end
 
 --- CloseWithError closes the writer; subsequent reads from the
 --- read half of the pipe will return no bytes and the error err,
@@ -677,7 +621,7 @@ function io.PipeWriter:Close() end
 --- and always returns nil.
 ---@param err any
 ---@return any
-function io.PipeWriter:CloseWithError(err) end
+function PipeWriter:CloseWithError(err) end
 
 --- Pipe creates a synchronous in-memory pipe.
 --- It can be used to connect code expecting an [io.Reader]

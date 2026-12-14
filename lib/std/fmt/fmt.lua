@@ -1,14 +1,8 @@
 ---@meta
 
+--- Go fmt package bindings exposed by Micro.
 ---@class fmt
 fmt = {}
-
-fmt.State = {}
-fmt.Formatter = {}
-fmt.Stringer = {}
-fmt.GoStringer = {}
-fmt.ScanState = {}
-fmt.Scanner = {}
 
 --- Errorf formats according to a format specifier and returns the string as a
 --- value that satisfies error.
@@ -29,36 +23,38 @@ function fmt.Errorf(format, ...) end
 --- It provides access to the [io.Writer] interface plus information about
 --- the flags and options for the operand's format specifier.
 ---@class fmt.State
+local State = {}
 
 --- Write is the function to call to emit formatted output to be printed.
 ---@param b integer[]
 ---@return integer n
 ---@return any err
-function fmt.State:Write(b) end
+function State:Write(b) end
 
 --- Width returns the value of the width option and whether it has been set.
 ---@return integer wid
 ---@return boolean ok
-function fmt.State:Width() end
+function State:Width() end
 
 --- Precision returns the value of the precision option and whether it has been set.
 ---@return integer prec
 ---@return boolean ok
-function fmt.State:Precision() end
+function State:Precision() end
 
 --- Flag reports whether the flag c, a character, has been set.
 ---@param c integer
 ---@return boolean
-function fmt.State:Flag(c) end
+function State:Flag(c) end
 
 --- Formatter is implemented by any value that has a Format method.
 --- The implementation controls how [State] and rune are interpreted,
 --- and may call [Sprint] or [Fprint](f) etc. to generate its output.
 ---@class fmt.Formatter
+local Formatter = {}
 
 ---@param f fmt.State
 ---@param verb integer
-function fmt.Formatter:Format(f, verb) end
+function Formatter:Format(f, verb) end
 
 --- Stringer is implemented by any value that has a String method,
 --- which defines the “native” format for that value.
@@ -66,33 +62,24 @@ function fmt.Formatter:Format(f, verb) end
 --- to any format that accepts a string or to an unformatted printer
 --- such as [Print].
 ---@class fmt.Stringer
+local Stringer = {}
 
 ---@return string
-function fmt.Stringer:String() end
+function Stringer:String() end
 
 --- GoStringer is implemented by any value that has a GoString method,
 --- which defines the Go syntax for that value.
 --- The GoString method is used to print values passed as an operand
 --- to a %#v format.
 ---@class fmt.GoStringer
+local GoStringer = {}
 
 ---@return string
-function fmt.GoStringer:GoString() end
-
---- FormatString returns a string representing the fully qualified formatting
---- directive captured by the [State], followed by the argument verb. ([State] does not
---- itself contain the verb.) The result has a leading percent sign followed by any
---- flags, the width, and the precision. Missing flags, width, and precision are
---- omitted. This function allows a [Formatter] to reconstruct the original
---- directive triggering the call to Format.
----@param state fmt.State
----@param verb integer
----@return string
-function fmt.FormatString(state, verb) end
+function GoStringer:GoString() end
 
 --- Fprintf formats according to a format specifier and writes to w.
 --- It returns the number of bytes written and any write error encountered.
----@param w Writer
+---@param w io.Writer
 ---@param format string
 ---@param ... any
 ---@return integer n
@@ -113,18 +100,10 @@ function fmt.Printf(format, ...) end
 ---@return string
 function fmt.Sprintf(format, ...) end
 
---- Appendf formats according to a format specifier, appends the result to the byte
---- slice, and returns the updated slice.
----@param b integer[]
----@param format string
----@param ... any
----@return integer[]
-function fmt.Appendf(b, format, ...) end
-
 --- Fprint formats using the default formats for its operands and writes to w.
 --- Spaces are added between operands when neither is a string.
 --- It returns the number of bytes written and any write error encountered.
----@param w Writer
+---@param w io.Writer
 ---@param ... any
 ---@return integer n
 ---@return any err
@@ -144,18 +123,10 @@ function fmt.Print(...) end
 ---@return string
 function fmt.Sprint(...) end
 
---- Append formats using the default formats for its operands, appends the result to
---- the byte slice, and returns the updated slice.
---- Spaces are added between operands when neither is a string.
----@param b integer[]
----@param ... any
----@return integer[]
-function fmt.Append(b, ...) end
-
 --- Fprintln formats using the default formats for its operands and writes to w.
 --- Spaces are always added between operands and a newline is appended.
 --- It returns the number of bytes written and any write error encountered.
----@param w Writer
+---@param w io.Writer
 ---@param ... any
 ---@return integer n
 ---@return any err
@@ -175,18 +146,11 @@ function fmt.Println(...) end
 ---@return string
 function fmt.Sprintln(...) end
 
---- Appendln formats using the default formats for its operands, appends the result
---- to the byte slice, and returns the updated slice. Spaces are always added
---- between operands and a newline is appended.
----@param b integer[]
----@param ... any
----@return integer[]
-function fmt.Appendln(b, ...) end
-
 --- ScanState represents the scanner state passed to custom scanners.
 --- Scanners may do rune-at-a-time scanning or ask the ScanState
 --- to discover the next space-delimited token.
 ---@class fmt.ScanState
+local ScanState = {}
 
 --- ReadRune reads the next rune (Unicode code point) from the input.
 --- If invoked during Scanln, Fscanln, or Sscanln, ReadRune() will
@@ -195,16 +159,16 @@ function fmt.Appendln(b, ...) end
 ---@return integer r
 ---@return integer size
 ---@return any err
-function fmt.ScanState:ReadRune() end
+function ScanState:ReadRune() end
 
 --- UnreadRune causes the next call to ReadRune to return the same rune.
 ---@return any
-function fmt.ScanState:UnreadRune() end
+function ScanState:UnreadRune() end
 
 --- SkipSpace skips space in the input. Newlines are treated appropriately
 --- for the operation being performed; see the package documentation
 --- for more information.
-function fmt.ScanState:SkipSpace() end
+function ScanState:SkipSpace() end
 
 --- Token skips space in the input if skipSpace is true, then returns the
 --- run of Unicode code points c satisfying f(c).  If f is nil,
@@ -218,13 +182,13 @@ function fmt.ScanState:SkipSpace() end
 ---@param f fun(arg1: integer): boolean
 ---@return integer[] token
 ---@return any err
-function fmt.ScanState:Token(skipSpace, f) end
+function ScanState:Token(skipSpace, f) end
 
 --- Width returns the value of the width option and whether it has been set.
 --- The unit is Unicode code points.
 ---@return integer wid
 ---@return boolean ok
-function fmt.ScanState:Width() end
+function ScanState:Width() end
 
 --- Because ReadRune is implemented by the interface, Read should never be
 --- called by the scanning routines and a valid implementation of
@@ -232,18 +196,19 @@ function fmt.ScanState:Width() end
 ---@param buf integer[]
 ---@return integer n
 ---@return any err
-function fmt.ScanState:Read(buf) end
+function ScanState:Read(buf) end
 
 --- Scanner is implemented by any value that has a Scan method, which scans
 --- the input for the representation of a value and stores the result in the
 --- receiver, which must be a pointer to be useful. The Scan method is called
 --- for any argument to [Scan], [Scanf], or [Scanln] that implements it.
 ---@class fmt.Scanner
+local Scanner = {}
 
 ---@param state fmt.ScanState
 ---@param verb integer
 ---@return any
-function fmt.Scanner:Scan(state, verb) end
+function Scanner:Scan(state, verb) end
 
 --- Scan scans text read from standard input, storing successive
 --- space-separated values into successive arguments. Newlines count
@@ -307,7 +272,7 @@ function fmt.Sscanf(str, format, ...) end
 --- values into successive arguments. Newlines count as space. It
 --- returns the number of items successfully scanned. If that is less
 --- than the number of arguments, err will report why.
----@param r Reader
+---@param r io.Reader
 ---@param ... any
 ---@return integer n
 ---@return any err
@@ -315,7 +280,7 @@ function fmt.Fscan(r, ...) end
 
 --- Fscanln is similar to [Fscan], but stops scanning at a newline and
 --- after the final item there must be a newline or EOF.
----@param r Reader
+---@param r io.Reader
 ---@param ... any
 ---@return integer n
 ---@return any err
@@ -325,7 +290,7 @@ function fmt.Fscanln(r, ...) end
 --- values into successive arguments as determined by the format. It
 --- returns the number of items successfully parsed.
 --- Newlines in the input must match newlines in the format.
----@param r Reader
+---@param r io.Reader
 ---@param format string
 ---@param ... any
 ---@return integer n
