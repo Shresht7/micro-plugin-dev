@@ -2,5 +2,5 @@
 
 --- Job stores the executing command for the job, and the stdin pipe
 ---@class Job
----@field Stdin WriteCloser
+---@field Stdin io.WriteCloser
 local Job = {}

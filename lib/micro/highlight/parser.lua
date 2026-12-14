@@ -9,9 +9,9 @@
 --- Then it has the rules which define how to highlight the file
 ---@class Def
 ---@field FileType string
----@field FileNameRegex Regexp
----@field HeaderRegex Regexp
----@field SignatureRegex Regexp
+---@field FileNameRegex regexp.Regexp
+---@field HeaderRegex regexp.Regexp
+---@field SignatureRegex regexp.Regexp
 local Def = {}
 
 --- MatchFileName will check the given file name with the stored regex
@@ -34,9 +34,9 @@ function Def:MatchFileSignature(line) end
 
 ---@class Header
 ---@field FileType string
----@field FileNameRegex Regexp
----@field HeaderRegex Regexp
----@field SignatureRegex Regexp
+---@field FileNameRegex regexp.Regexp
+---@field HeaderRegex regexp.Regexp
+---@field SignatureRegex regexp.Regexp
 local Header = {}
 
 ---@class HeaderYaml
