@@ -3,16 +3,17 @@
 ---@class regexp
 regexp = {}
 
-regexp.Regexp = {}
-
 --- Regexp is the representation of a compiled regular expression.
 --- A Regexp is safe for concurrent use by multiple goroutines,
 --- except for configuration methods, such as [Regexp.Longest].
+--- Returned Go slices use Lua's one-based indexing, but match positions are
+--- zero-based byte offsets into the input.
 ---@class regexp.Regexp
+local Regexp = {}
 
 --- String returns the source text used to compile the regular expression.
 ---@return string
-function regexp.Regexp:String() end
+function Regexp:String() end
 
 --- Copy returns a new [Regexp] object copied from re.
 --- Calling [Regexp.Longest] on one copy does not affect another.
@@ -23,7 +24,7 @@ function regexp.Regexp:String() end
 --- Copy may still be appropriate if the reason for its use is to make
 --- two copies with different [Regexp.Longest] settings.
 ---@return regexp.Regexp
-function regexp.Regexp:Copy() end
+function Regexp:Copy() end
 
 --- Compile parses a regular expression and returns, if successful,
 --- a [Regexp] object that can be used to match against text.
@@ -36,7 +37,7 @@ function regexp.Regexp:Copy() end
 --- package implements it without the expense of backtracking.
 --- For POSIX leftmost-longest matching, see [CompilePOSIX].
 ---@param expr string
----@return regexp.Regexp
+---@return regexp.Regexp|nil
 ---@return any
 function regexp.Compile(expr) end
 
@@ -60,7 +61,7 @@ function regexp.Compile(expr) end
 --- The POSIX rule is computationally prohibitive and not even well-defined.
 --- See https://swtch.com/~rsc/regexp/regexp2.html#posix for details.
 ---@param expr string
----@return regexp.Regexp
+---@return regexp.Regexp|nil
 ---@return any
 function regexp.CompilePOSIX(expr) end
 
@@ -70,7 +71,7 @@ function regexp.CompilePOSIX(expr) end
 --- it chooses a match that is as long as possible.
 --- This method modifies the [Regexp] and may not be called concurrently
 --- with any other methods.
-function regexp.Regexp:Longest() end
+function Regexp:Longest() end
 
 --- MustCompile is like [Compile] but panics if the expression cannot be parsed.
 --- It simplifies safe initialization of global variables holding compiled regular
@@ -88,18 +89,19 @@ function regexp.MustCompilePOSIX(str) end
 
 --- NumSubexp returns the number of parenthesized subexpressions in this [Regexp].
 ---@return integer
-function regexp.Regexp:NumSubexp() end
+function Regexp:NumSubexp() end
 
 --- SubexpNames returns the names of the parenthesized subexpressions
---- in this [Regexp]. The name for the first sub-expression is names[1],
+--- in this [Regexp]. The name for the first sub-expression is names[2],
 --- so that if m is a match slice, the name for m[i] is SubexpNames()[i].
---- Since the Regexp as a whole cannot be named, names[0] is always
+--- Since the Regexp as a whole cannot be named, names[1] is always
 --- the empty string. The slice should not be modified.
 ---@return string[]
-function regexp.Regexp:SubexpNames() end
+function Regexp:SubexpNames() end
 
 --- SubexpIndex returns the index of the first subexpression with the given name,
 --- or -1 if there is no subexpression with that name.
+--- The returned index is zero-based; add 1 to use it with a Lua slice.
 ---
 --- Note that multiple subexpressions can be written using the same name, as in
 --- (?P<bob>a+)(?P<bob>b+), which declares two subexpressions named "bob".
@@ -107,38 +109,38 @@ function regexp.Regexp:SubexpNames() end
 --- in the regular expression.
 ---@param name string
 ---@return integer
-function regexp.Regexp:SubexpIndex(name) end
+function Regexp:SubexpIndex(name) end
 
 --- LiteralPrefix returns a literal string that must begin any match
 --- of the regular expression re. It returns the boolean true if the
 --- literal string comprises the entire regular expression.
 ---@return string prefix
 ---@return boolean complete
-function regexp.Regexp:LiteralPrefix() end
+function Regexp:LiteralPrefix() end
 
 --- MatchReader reports whether the text returned by the [io.RuneReader]
 --- contains any match of the regular expression re.
----@param r RuneReader
+---@param r io.RuneReader
 ---@return boolean
-function regexp.Regexp:MatchReader(r) end
+function Regexp:MatchReader(r) end
 
 --- MatchString reports whether the string s
 --- contains any match of the regular expression re.
 ---@param s string
 ---@return boolean
-function regexp.Regexp:MatchString(s) end
+function Regexp:MatchString(s) end
 
 --- Match reports whether the byte slice b
 --- contains any match of the regular expression re.
 ---@param b integer[]
 ---@return boolean
-function regexp.Regexp:Match(b) end
+function Regexp:Match(b) end
 
 --- MatchReader reports whether the text returned by the [io.RuneReader]
 --- contains any match of the regular expression pattern.
 --- More complicated queries need to use [Compile] and the full [Regexp] interface.
 ---@param pattern string
----@param r RuneReader
+---@param r io.RuneReader
 ---@return boolean matched
 ---@return any err
 function regexp.MatchReader(pattern, r) end
@@ -167,7 +169,7 @@ function regexp.Match(pattern, b) end
 ---@param src string
 ---@param repl string
 ---@return string
-function regexp.Regexp:ReplaceAllString(src, repl) end
+function Regexp:ReplaceAllString(src, repl) end
 
 --- ReplaceAllLiteralString returns a copy of src, replacing matches of the [Regexp]
 --- with the replacement string repl. The replacement repl is substituted directly,
@@ -175,7 +177,7 @@ function regexp.Regexp:ReplaceAllString(src, repl) end
 ---@param src string
 ---@param repl string
 ---@return string
-function regexp.Regexp:ReplaceAllLiteralString(src, repl) end
+function Regexp:ReplaceAllLiteralString(src, repl) end
 
 --- ReplaceAllStringFunc returns a copy of src in which all matches of the
 --- [Regexp] have been replaced by the return value of function repl applied
@@ -184,7 +186,7 @@ function regexp.Regexp:ReplaceAllLiteralString(src, repl) end
 ---@param src string
 ---@param repl fun(arg1: string): string
 ---@return string
-function regexp.Regexp:ReplaceAllStringFunc(src, repl) end
+function Regexp:ReplaceAllStringFunc(src, repl) end
 
 --- ReplaceAll returns a copy of src, replacing matches of the [Regexp]
 --- with the replacement text repl.
@@ -192,7 +194,7 @@ function regexp.Regexp:ReplaceAllStringFunc(src, repl) end
 ---@param src integer[]
 ---@param repl integer[]
 ---@return integer[]
-function regexp.Regexp:ReplaceAll(src, repl) end
+function Regexp:ReplaceAll(src, repl) end
 
 --- ReplaceAllLiteral returns a copy of src, replacing matches of the [Regexp]
 --- with the replacement bytes repl. The replacement repl is substituted directly,
@@ -200,7 +202,7 @@ function regexp.Regexp:ReplaceAll(src, repl) end
 ---@param src integer[]
 ---@param repl integer[]
 ---@return integer[]
-function regexp.Regexp:ReplaceAllLiteral(src, repl) end
+function Regexp:ReplaceAllLiteral(src, repl) end
 
 --- ReplaceAllFunc returns a copy of src in which all matches of the
 --- [Regexp] have been replaced by the return value of function repl applied
@@ -209,7 +211,7 @@ function regexp.Regexp:ReplaceAllLiteral(src, repl) end
 ---@param src integer[]
 ---@param repl fun(arg1: integer[]): integer[]
 ---@return integer[]
-function regexp.Regexp:ReplaceAllFunc(src, repl) end
+function Regexp:ReplaceAllFunc(src, repl) end
 
 --- QuoteMeta returns a string that escapes all regular expression metacharacters
 --- inside the argument text; the returned string is a regular expression matching
@@ -221,154 +223,156 @@ function regexp.QuoteMeta(s) end
 --- Find returns the text of the leftmost match for re in b.
 --- The return value is nil for no match.
 ---@param b integer[]
----@return integer[]
-function regexp.Regexp:Find(b) end
+---@return integer[]|nil
+function Regexp:Find(b) end
 
 --- FindString returns the text of the leftmost match for re in s.
 --- The return value is the empty string both for an empty match and for no match.
 --- To distinguish those two cases, use [Regexp.FindStringIndex] or [Regexp.FindStringSubmatch].
 ---@param s string
 ---@return string
-function regexp.Regexp:FindString(s) end
+function Regexp:FindString(s) end
 
 --- FindIndex returns the location of the leftmost match for re in b.
---- The match itself is at b[m[0]:m[1]].
+--- The match spans the zero-based byte offsets m[1] (inclusive) to m[2] (exclusive).
 --- The return value is nil for no match.
 ---@param b integer[]
----@return integer[] m
-function regexp.Regexp:FindIndex(b) end
+---@return integer[]|nil m
+function Regexp:FindIndex(b) end
 
 --- FindStringIndex returns the location of the leftmost match for re in s.
---- The match itself is at s[m[0]:m[1]].
+--- The match spans the zero-based byte offsets m[1] (inclusive) to m[2] (exclusive).
 --- The return value is nil for no match.
 ---@param s string
----@return integer[] m
-function regexp.Regexp:FindStringIndex(s) end
+---@return integer[]|nil m
+function Regexp:FindStringIndex(s) end
 
 --- FindReaderIndex returns the location of the leftmost match for re in r.
---- The match starts at byte index m[0] and ends just before byte index m[1].
+--- The match starts at zero-based byte offset m[1] and ends just before m[2].
 --- The return value is nil for no match.
 ---
 --- FindReaderIndex may read arbitrarily far from r,
 --- including reading beyond the returned match.
----@param r RuneReader
----@return integer[] m
-function regexp.Regexp:FindReaderIndex(r) end
+---@param r io.RuneReader
+---@return integer[]|nil m
+function Regexp:FindReaderIndex(r) end
 
 --- FindSubmatch returns the first match for re in b, including submatches.
---- The overall match is m[0], the first submatch is m[1], and so on.
+--- The overall match is m[1], the first submatch is m[2], and so on.
 --- The return value is nil for no match.
 ---@param b integer[]
----@return integer[][]
-function regexp.Regexp:FindSubmatch(b) end
+---@return (integer[]|nil)[]|nil
+function Regexp:FindSubmatch(b) end
 
 --- FindStringSubmatch returns the first match for re in s, including submatches.
---- The overall match is s[0], the first submatch is s[1], and so on.
+--- The overall match is the first returned element, the first submatch is the second, and so on.
 --- The return value is nil for no match.
 ---@param s string
----@return string[]
-function regexp.Regexp:FindStringSubmatch(s) end
+---@return string[]|nil
+function Regexp:FindStringSubmatch(s) end
 
 --- FindSubmatchIndex returns the first match for re in b, including submatches.
---- The overall match is b[m[0]:m[1]], the first submatch is b[m[2]:m[3]], and so on.
+--- The overall match spans byte offsets m[1] to m[2], the first submatch
+--- spans m[3] to m[4], and so on. End offsets are exclusive.
 --- The return value is nil for no match.
 ---@param b integer[]
----@return integer[]
-function regexp.Regexp:FindSubmatchIndex(b) end
+---@return integer[]|nil
+function Regexp:FindSubmatchIndex(b) end
 
 --- FindStringSubmatchIndex returns the first match for re in s, including submatches.
---- The overall match is s[m[0]:m[1]], the first submatch is s[m[2]:m[3]], and so on.
+--- The overall match spans byte offsets m[1] to m[2], the first submatch
+--- spans m[3] to m[4], and so on. End offsets are exclusive.
 --- The return value is nil for no match.
 ---@param s string
----@return integer[]
-function regexp.Regexp:FindStringSubmatchIndex(s) end
+---@return integer[]|nil
+function Regexp:FindStringSubmatchIndex(s) end
 
 --- FindReaderSubmatchIndex returns the first match for re in r, including submatches.
---- The overall match is at byte index m[0] up to m[1],
---- the first submatch is at byte index m[2] up to m[3], and so on.
+--- The overall match spans byte offsets m[1] to m[2],
+--- the first submatch spans m[3] to m[4], and so on. End offsets are exclusive.
 --- The return value is nil for no match.
 ---
 --- FindReaderSubmatchIndex may read arbitrarily far from r,
 --- including reading beyond the returned match.
----@param r RuneReader
----@return integer[]
-function regexp.Regexp:FindReaderSubmatchIndex(r) end
+---@param r io.RuneReader
+---@return integer[]|nil
+function Regexp:FindReaderSubmatchIndex(r) end
 
 --- FindAll returns all the matches for re in b.
 --- If n >= 0, FindAll returns no more than n matches.
 --- See [Regexp.All] for the equivalent iterator form.
 ---@param b integer[]
 ---@param n integer
----@return integer[][]
-function regexp.Regexp:FindAll(b, n) end
+---@return (integer[]|nil)[]|nil
+function Regexp:FindAll(b, n) end
 
 --- FindAllString returns all the matches for re in s.
 --- If n >= 0, FindAllString returns no more than n matches.
 --- See [Regexp.AllString] for the equivalent iterator form.
 ---@param s string
 ---@param n integer
----@return string[]
-function regexp.Regexp:FindAllString(s, n) end
+---@return string[]|nil
+function Regexp:FindAllString(s, n) end
 
 --- FindAllIndex returns the locations of all matches for re in b.
 --- If n >= 0, FindAllIndex returns no more than n matches.
 --- See [Regexp.AllIndex] for the equivalent iterator form.
 ---@param b integer[]
 ---@param n integer
----@return integer[][]
-function regexp.Regexp:FindAllIndex(b, n) end
+---@return integer[][]|nil
+function Regexp:FindAllIndex(b, n) end
 
 --- FindAllStringIndex returns the locations of all matches for re in s.
 --- If n >= 0, FindAllStringIndex returns no more than n matches.
 --- See [Regexp.AllStringIndex] for the equivalent iterator form.
 ---@param s string
 ---@param n integer
----@return integer[][]
-function regexp.Regexp:FindAllStringIndex(s, n) end
+---@return integer[][]|nil
+function Regexp:FindAllStringIndex(s, n) end
 
 --- FindAllSubmatch returns the locations of all matches for re in b,
 --- including submatch locations.
---- In each returned match m, the overall match is m[0],
---- the first submatch is m[1], and so on.
+--- In each returned match m, the overall match is m[1],
+--- the first submatch is m[2], and so on.
 --- If n >= 0, FindAllSubmatch returns no more than n matches.
 --- See [Regexp.AllSubmatch] for the equivalent iterator form.
 ---@param b integer[]
 ---@param n integer
----@return integer[][][]
-function regexp.Regexp:FindAllSubmatch(b, n) end
+---@return (integer[]|nil)[][]|nil
+function Regexp:FindAllSubmatch(b, n) end
 
 --- FindAllStringSubmatch returns the locations of all matches for re in s,
 --- including submatch locations.
---- In each returned match m, m[0] is the overall match,
---- m[1] is the first submatch, and so on.
+--- In each returned match m, m[1] is the overall match,
+--- m[2] is the first submatch, and so on.
 --- If n >= 0, FindAllStringSubmatch returns no more than n matches.
 --- See [Regexp.AllStringSubmatch] for the equivalent iterator form.
 ---@param s string
 ---@param n integer
----@return string[][]
-function regexp.Regexp:FindAllStringSubmatch(s, n) end
+---@return string[][]|nil
+function Regexp:FindAllStringSubmatch(s, n) end
 
 --- FindAllSubmatchIndex returns the locations of all matches for re in b,
 --- including submatch locations.
---- In each returned match m, the overall match is b[m[0]:m[1]],
---- the first submatch is b[m[2]:m[3]], and so on.
+--- In each returned match m, the overall match spans byte offsets m[1] to m[2],
+--- the first submatch spans m[3] to m[4], and so on. End offsets are exclusive.
 --- If n >= 0, FindAllSubmatchIndex returns no more than n matches.
 --- See [Regexp.AllSubmatchIndex] for the equivalent iterator form.
 ---@param b integer[]
 ---@param n integer
----@return integer[][]
-function regexp.Regexp:FindAllSubmatchIndex(b, n) end
+---@return integer[][]|nil
+function Regexp:FindAllSubmatchIndex(b, n) end
 
 --- FindAllStringSubmatchIndex returns the locations of all matches for re in s,
 --- including submatch locations.
---- In each returned match m, the overall match is s[m[0]:m[1]],
---- the first submatch is s[m[2]:m[3]], and so on.
+--- In each returned match m, the overall match spans byte offsets m[1] to m[2],
+--- the first submatch spans m[3] to m[4], and so on. End offsets are exclusive.
 --- If n >= 0, FindAllStringSubmatchIndex returns no more than n matches.
 --- See [Regexp.AllStringSubmatchIndex] for the equivalent iterator form.
 ---@param s string
 ---@param n integer
----@return integer[][]
-function regexp.Regexp:FindAllStringSubmatchIndex(s, n) end
+---@return integer[][]|nil
+function Regexp:FindAllStringSubmatchIndex(s, n) end
 
 --- Expand appends template to dst and returns the result; during the
 --- append, Expand replaces variables in the template with corresponding
@@ -392,7 +396,7 @@ function regexp.Regexp:FindAllStringSubmatchIndex(s, n) end
 ---@param src integer[]
 ---@param match integer[]
 ---@return integer[]
-function regexp.Regexp:Expand(dst, template, src, match) end
+function Regexp:Expand(dst, template, src, match) end
 
 --- ExpandString is like [Regexp.Expand] but the template and source are strings.
 --- It appends to and returns a byte slice in order to give the calling
@@ -402,7 +406,7 @@ function regexp.Regexp:Expand(dst, template, src, match) end
 ---@param src string
 ---@param match integer[]
 ---@return integer[]
-function regexp.Regexp:ExpandString(dst, template, src, match) end
+function Regexp:ExpandString(dst, template, src, match) end
 
 --- Split slices s into substrings separated by the expression and returns a slice of
 --- the substrings between those expression matches.
@@ -422,8 +426,8 @@ function regexp.Regexp:ExpandString(dst, template, src, match) end
 ---   - n < 0: all substrings.
 ---@param s string
 ---@param n integer
----@return string[]
-function regexp.Regexp:Split(s, n) end
+---@return string[]|nil
+function Regexp:Split(s, n) end
 
 --- AppendText implements [encoding.TextAppender]. The output
 --- matches that of calling the [Regexp.String] method.
@@ -434,7 +438,7 @@ function regexp.Regexp:Split(s, n) end
 ---@param b integer[]
 ---@return integer[]
 ---@return any
-function regexp.Regexp:AppendText(b) end
+function Regexp:AppendText(b) end
 
 --- MarshalText implements [encoding.TextMarshaler]. The output
 --- matches that of calling the [Regexp.AppendText] method.
@@ -442,10 +446,10 @@ function regexp.Regexp:AppendText(b) end
 --- See [Regexp.AppendText] for more information.
 ---@return integer[]
 ---@return any
-function regexp.Regexp:MarshalText() end
+function Regexp:MarshalText() end
 
 --- UnmarshalText implements [encoding.TextUnmarshaler] by calling
 --- [Compile] on the encoded value.
 ---@param text integer[]
 ---@return any
-function regexp.Regexp:UnmarshalText(text) end
+function Regexp:UnmarshalText(text) end
