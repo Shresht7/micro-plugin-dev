@@ -1,5 +1,2076 @@
 ---@meta
 
+---@class time
+time = {}
+
+time.ParseError = {}
+time.Timer = {}
+time.Ticker = {}
+time.Time = {}
+time.Location = {}
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.Layout = "01/02 03:04:05PM '06 -0700"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.ANSIC = "Mon Jan _2 15:04:05 2006"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.UnixDate = "Mon Jan _2 15:04:05 MST 2006"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RubyDate = "Mon Jan 02 15:04:05 -0700 2006"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RFC822 = "02 Jan 06 15:04 MST"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RFC822Z = "02 Jan 06 15:04 -0700"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RFC850 = "Monday, 02-Jan-06 15:04:05 MST"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RFC1123 = "Mon, 02 Jan 2006 15:04:05 MST"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RFC1123Z = "Mon, 02 Jan 2006 15:04:05 -0700"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RFC3339 = "2006-01-02T15:04:05Z07:00"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.RFC3339Nano = "2006-01-02T15:04:05.999999999Z07:00"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.Kitchen = "3:04PM"
+
+--- Handy time stamps.
+---@type string
+time.Stamp = "Jan _2 15:04:05"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.StampMilli = "Jan _2 15:04:05.000"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.StampMicro = "Jan _2 15:04:05.000000"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.StampNano = "Jan _2 15:04:05.000000000"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.DateTime = "2006-01-02 15:04:05"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.DateOnly = "2006-01-02"
+
+--- These are predefined layouts for use in [Time.Format] and [time.Parse].
+--- The reference time used in these layouts is the specific time stamp:
+---
+--- 	01/02 03:04:05PM '06 -0700
+---
+--- (January 2, 15:04:05, 2006, in time zone seven hours west of GMT).
+--- That value is recorded as the constant named [Layout], listed below. As a Unix
+--- time, this is 1136239445. Since MST is GMT-0700, the reference would be
+--- printed by the Unix date command as:
+---
+--- 	Mon Jan 2 15:04:05 MST 2006
+---
+--- It is a regrettable historic error that the date uses the American convention
+--- of putting the numerical month before the day.
+---
+--- The example for Time.Format demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- Note that the [RFC822], [RFC850], and [RFC1123] formats should be applied
+--- only to local times. Applying them to UTC times will use "UTC" as the
+--- time zone abbreviation, while strictly speaking those RFCs require the
+--- use of "GMT" in that case.
+--- When using the [RFC1123] or [RFC1123Z] formats for parsing, note that these
+--- formats define a leading zero for the day-in-month portion, which is not
+--- strictly allowed by RFC 1123. This will result in an error when parsing
+--- date strings that occur in the first 9 days of a given month.
+--- In general [RFC1123Z] should be used instead of [RFC1123] for servers
+--- that insist on that format, and [RFC3339] should be preferred for new protocols.
+--- [RFC3339], [RFC822], [RFC822Z], [RFC1123], and [RFC1123Z] are useful for formatting;
+--- when used with time.Parse they do not accept all the time formats
+--- permitted by the RFCs and they do accept time formats not formally defined.
+--- The [RFC3339Nano] format removes trailing zeros from the seconds field
+--- and thus may not sort correctly once formatted.
+---
+--- Most programs can use one of the defined constants as the layout passed to
+--- Format or Parse. The rest of this comment can be ignored unless you are
+--- creating a custom layout string.
+---
+--- To define your own format, write down what the reference time would look like
+--- formatted your way; see the values of constants like [ANSIC], [StampMicro] or
+--- [Kitchen] for examples. The model is to demonstrate what the reference time
+--- looks like so that the Format and Parse methods can apply the same
+--- transformation to a general time value.
+---
+--- Here is a summary of the components of a layout string. Each element shows by
+--- example the formatting of an element of the reference time. Only these values
+--- are recognized. Text in the layout string that is not recognized as part of
+--- the reference time is echoed verbatim during Format and expected to appear
+--- verbatim in the input to Parse.
+---
+--- 	Year: "2006" "06"
+--- 	Month: "Jan" "January" "01" "1"
+--- 	Day of the week: "Mon" "Monday"
+--- 	Day of the month: "2" "_2" "02"
+--- 	Day of the year: "__2" "002"
+--- 	Hour: "15" "3" "03" (PM or AM)
+--- 	Minute: "4" "04"
+--- 	Second: "5" "05"
+--- 	AM/PM mark: "PM"
+---
+--- Numeric time zone offsets format as follows:
+---
+--- 	"-0700"     ±hhmm
+--- 	"-07:00"    ±hh:mm
+--- 	"-07"       ±hh
+--- 	"-070000"   ±hhmmss
+--- 	"-07:00:00" ±hh:mm:ss
+---
+--- Replacing the sign in the format with a Z triggers
+--- the ISO 8601 behavior of printing Z instead of an
+--- offset for the UTC zone. Thus:
+---
+--- 	"Z0700"      Z or ±hhmm
+--- 	"Z07:00"     Z or ±hh:mm
+--- 	"Z07"        Z or ±hh
+--- 	"Z070000"    Z or ±hhmmss
+--- 	"Z07:00:00"  Z or ±hh:mm:ss
+---
+--- Within the format string, the underscores in "_2" and "__2" represent spaces
+--- that may be replaced by digits if the following number has multiple digits,
+--- for compatibility with fixed-width Unix time formats. A leading zero represents
+--- a zero-padded value.
+---
+--- The formats __2 and 002 are space-padded and zero-padded
+--- three-character day of year; there is no unpadded day of year format.
+---
+--- A comma or decimal point followed by one or more zeros represents
+--- a fractional second, printed to the given number of decimal places.
+--- A comma or decimal point followed by one or more nines represents
+--- a fractional second, printed to the given number of decimal places, with
+--- trailing zeros removed.
+--- For example "15:04:05,000" or "15:04:05.000" formats or parses with
+--- millisecond precision.
+---
+--- Some valid layouts are invalid time values for time.Parse, due to formats
+--- such as _ for space padding and Z for zone information.
+---@type string
+time.TimeOnly = "15:04:05"
+
+--- String returns the time formatted using the format string
+---
+--- 	"2006-01-02 15:04:05.999999999 -0700 MST"
+---
+--- If the time has a monotonic clock reading, the returned string
+--- includes a final field "m=±<value>", where value is the monotonic
+--- clock reading formatted as a decimal number of seconds.
+---
+--- The returned string is meant for debugging; for a stable serialized
+--- representation, use t.MarshalText, t.MarshalBinary, or t.Format
+--- with an explicit format string.
+---@return string
+function time.Time:String() end
+
+--- GoString implements [fmt.GoStringer] and formats t to be printed in Go source
+--- code.
+---@return string
+function time.Time:GoString() end
+
+--- Format returns a textual representation of the time value formatted according
+--- to the layout defined by the argument. See the documentation for the
+--- constant called [Layout] to see how to represent the layout format.
+---
+--- The executable example for [Time.Format] demonstrates the working
+--- of the layout string in detail and is a good reference.
+---@param layout string
+---@return string
+function time.Time:Format(layout) end
+
+--- AppendFormat is like [Time.Format] but appends the textual
+--- representation to b and returns the extended buffer.
+---@param b integer[]
+---@param layout string
+---@return integer[]
+function time.Time:AppendFormat(b, layout) end
+
+--- ParseError describes a problem parsing a time string.
+---@class time.ParseError
+---@field Layout string
+---@field Value string
+---@field LayoutElem string
+---@field ValueElem string
+---@field Message string
+
+--- Error returns the string representation of a ParseError.
+---@return string
+function time.ParseError:Error() end
+
+--- Parse parses a formatted string and returns the time value it represents.
+--- See the documentation for the constant called [Layout] to see how to
+--- represent the format. The second argument must be parseable using
+--- the format string (layout) provided as the first argument.
+---
+--- The example for [Time.Format] demonstrates the working of the layout string
+--- in detail and is a good reference.
+---
+--- When parsing (only), the input may contain a fractional second
+--- field immediately after the seconds field, even if the layout does not
+--- signify its presence. In that case either a comma or a decimal point
+--- followed by a maximal series of digits is parsed as a fractional second.
+--- Fractional seconds are truncated to nanosecond precision.
+---
+--- Elements omitted from the layout are assumed to be zero or, when
+--- zero is impossible, one, so parsing "3:04pm" returns the time
+--- corresponding to Jan 1, year 0, 15:04:00 UTC (note that because the year is
+--- 0, this time is before the zero Time).
+--- Years must be in the range 0000..9999. The day of the week is checked
+--- for syntax but it is otherwise ignored.
+---
+--- For layouts specifying the two-digit year 06, a value NN >= 69 will be treated
+--- as 19NN and a value NN < 69 will be treated as 20NN.
+---
+--- Timestamps representing leap seconds (second 60) cannot be parsed.
+--- These are not representable by [Time].
+---
+--- The remainder of this comment describes the handling of time zones.
+---
+--- In the absence of a time zone indicator, Parse returns a time in UTC.
+---
+--- When parsing a time with a zone offset like -0700, if the offset corresponds
+--- to a time zone used by the current location ([Local]), then Parse uses that
+--- location and zone in the returned time. Otherwise it records the time as
+--- being in a fabricated location with time fixed at the given zone offset.
+---
+--- When parsing a time with a zone abbreviation like MST, if the zone abbreviation
+--- has a defined offset in the current location, then that offset is used.
+--- The zone abbreviation "UTC" is recognized as UTC regardless of location.
+--- If the zone abbreviation is unknown, Parse records the time as being
+--- in a fabricated location with the given zone abbreviation and a zero offset.
+--- This choice means that such a time can be parsed and reformatted with the
+--- same layout losslessly, but the exact instant used in the representation will
+--- differ by the actual zone offset. To avoid such problems, prefer time layouts
+--- that use a numeric zone offset, or use [ParseInLocation].
+---@param layout string
+---@param value string
+---@return time.Time
+---@return any
+function time.Parse(layout, value) end
+
+--- ParseInLocation is like Parse but differs in two important ways.
+--- First, in the absence of time zone information, Parse interprets a time as UTC;
+--- ParseInLocation interprets the time as in the given location.
+--- Second, when given a zone offset or abbreviation, Parse tries to match it
+--- against the Local location; ParseInLocation uses the given location.
+---@param layout string
+---@param value string
+---@param loc time.Location
+---@return time.Time
+---@return any
+function time.ParseInLocation(layout, value, loc) end
+
+--- ParseDuration parses a duration string.
+--- A duration string is a possibly signed sequence of
+--- decimal numbers, each with optional fraction and a unit suffix,
+--- such as "300ms", "-1.5h" or "2h45m".
+--- Valid time units are "ns", "us" (or "µs"), "ms", "s", "m", "h".
+---@param s string
+---@return time.Duration
+---@return any
+function time.ParseDuration(s) end
+
+--- Sleep pauses the current goroutine for at least the duration d.
+--- A negative or zero duration causes Sleep to return immediately.
+---@param d time.Duration
+function time.Sleep(d) end
+
+--- The Timer type represents a single event.
+--- When the Timer expires, the current time will be sent on C,
+--- unless the Timer was created by [AfterFunc].
+--- A Timer must be created with [NewTimer] or AfterFunc.
+---@class time.Timer
+---@field C any
+
+--- Stop prevents the [Timer] from firing.
+--- It returns true if the call stops the timer, false if the timer has already
+--- expired or been stopped.
+---
+--- For a func-based timer created with [AfterFunc](d, f),
+--- if t.Stop returns false, then the timer has already expired
+--- and the function f has been started in its own goroutine;
+--- Stop does not wait for f to complete before returning.
+--- If the caller needs to know whether f is completed,
+--- it must coordinate with f explicitly.
+---
+--- For a chan-based timer created with NewTimer(d), as of Go 1.23,
+--- any receive from t.C after Stop has returned is guaranteed to block
+--- rather than receive a stale time value from before the Stop;
+--- if the program has not received from t.C already and the timer is
+--- running, Stop is guaranteed to return true.
+--- Before Go 1.23, the only safe way to use Stop was insert an extra
+--- <-t.C if Stop returned false to drain a potential stale value.
+--- See the [NewTimer] documentation for more details.
+---@return boolean
+function time.Timer:Stop() end
+
+--- NewTimer creates a new Timer that will send
+--- the current time on its channel after at least duration d.
+---
+--- Before Go 1.23, the garbage collector did not recover
+--- timers that had not yet expired or been stopped, so code often
+--- immediately deferred t.Stop after calling NewTimer, to make
+--- the timer recoverable when it was no longer needed.
+--- As of Go 1.23, the garbage collector can recover unreferenced
+--- timers, even if they haven't expired or been stopped.
+--- The Stop method is no longer necessary to help the garbage collector.
+--- (Code may of course still want to call Stop to stop the timer for other reasons.)
+---
+--- Before Go 1.23, the channel associated with a Timer was
+--- asynchronous (buffered, capacity 1), which meant that
+--- stale time values could be received even after [Timer.Stop]
+--- or [Timer.Reset] returned.
+--- As of Go 1.23, the channel is synchronous (unbuffered, capacity 0),
+--- eliminating the possibility of those stale values.
+---@param d time.Duration
+---@return time.Timer
+function time.NewTimer(d) end
+
+--- Reset changes the timer to expire after duration d.
+--- It returns true if the timer had been active, false if the timer had
+--- expired or been stopped.
+---
+--- For a func-based timer created with [AfterFunc](d, f), Reset either reschedules
+--- when f will run, in which case Reset returns true, or schedules f
+--- to run again, in which case it returns false.
+--- When Reset returns false, Reset neither waits for the prior f to
+--- complete before returning nor does it guarantee that the subsequent
+--- goroutine running f does not run concurrently with the prior
+--- one. If the caller needs to know whether the prior execution of
+--- f is completed, it must coordinate with f explicitly.
+---
+--- For a chan-based timer created with NewTimer, as of Go 1.23,
+--- any receive from t.C after Reset has returned is guaranteed not
+--- to receive a time value corresponding to the previous timer settings;
+--- if the program has not received from t.C already and the timer is
+--- running, Reset is guaranteed to return true.
+--- Before Go 1.23, the only safe way to use Reset was to call [Timer.Stop]
+--- and explicitly drain the timer first.
+--- See the [NewTimer] documentation for more details.
+---@param d time.Duration
+---@return boolean
+function time.Timer:Reset(d) end
+
+--- After waits for the duration to elapse and then sends the current time
+--- on the returned channel.
+--- It is equivalent to [NewTimer](d).C.
+---
+--- Before Go 1.23, this documentation warned that the underlying
+--- [Timer] would not be recovered by the garbage collector until the
+--- timer fired, and that if efficiency was a concern, code should use
+--- NewTimer instead and call [Timer.Stop] if the timer is no longer needed.
+--- As of Go 1.23, the garbage collector can recover unreferenced,
+--- unstopped timers. There is no reason to prefer NewTimer when After will do.
+---@param d time.Duration
+---@return any
+function time.After(d) end
+
+--- AfterFunc waits for the duration to elapse and then calls f
+--- in its own goroutine. It returns a [Timer] that can
+--- be used to cancel the call using its Stop method.
+--- The returned Timer's C field is not used and will be nil.
+---@param d time.Duration
+---@param f fun()
+---@return time.Timer
+function time.AfterFunc(d, f) end
+
+--- A Ticker holds a channel that delivers “ticks” of a clock
+--- at intervals.
+---@class time.Ticker
+---@field C any The channel on which the ticks are delivered.
+
+--- NewTicker returns a new [Ticker] containing a channel that will send
+--- the current time on the channel after each tick. The period of the
+--- ticks is specified by the duration argument. The ticker will adjust
+--- the time interval or drop ticks to make up for slow receivers.
+--- The duration d must be greater than zero; if not, NewTicker will
+--- panic.
+---
+--- Before Go 1.23, the garbage collector did not recover
+--- tickers that had not yet expired or been stopped, so code often
+--- immediately deferred t.Stop after calling NewTicker, to make
+--- the ticker recoverable when it was no longer needed.
+--- As of Go 1.23, the garbage collector can recover unreferenced
+--- tickers, even if they haven't been stopped.
+--- The Stop method is no longer necessary to help the garbage collector.
+--- (Code may of course still want to call Stop to stop the ticker for other reasons.)
+---@param d time.Duration
+---@return time.Ticker
+function time.NewTicker(d) end
+
+--- Stop turns off a ticker. After Stop, no more ticks will be sent.
+--- Stop does not close the channel, to permit calling [Ticker.Reset],
+--- and to prevent a concurrent goroutine reading from the channel
+--- from seeing an erroneous "tick".
+function time.Ticker:Stop() end
+
+--- Reset stops a ticker and resets its period to the specified duration.
+--- The next tick will arrive after the new period elapses. The duration d
+--- must be greater than zero; if not, Reset will panic.
+---@param d time.Duration
+function time.Ticker:Reset(d) end
+
+--- Tick is a convenience wrapper for [NewTicker] providing access to the ticking
+--- channel only. Unlike NewTicker, Tick will return nil if d <= 0.
+---
+--- Before Go 1.23, this documentation warned that the underlying
+--- [Ticker] would never be recovered by the garbage collector, and that
+--- if efficiency was a concern, code should use NewTicker instead and
+--- call [Ticker.Stop] when the ticker is no longer needed.
+--- As of Go 1.23, the garbage collector can recover unreferenced
+--- tickers, even if they haven't been stopped.
+--- The Stop method is no longer necessary to help the garbage collector.
+--- There is no longer any reason to prefer NewTicker when Tick will do.
+---@param d time.Duration
+---@return any
+function time.Tick(d) end
+
 --- A Time represents an instant in time with nanosecond precision.
 ---
 --- Programs using times should typically store and pass them as values,
@@ -41,220 +2112,516 @@
 --- to t == u, since t.Equal uses the most accurate comparison available and
 --- correctly handles the case when only one of its arguments has a monotonic
 --- clock reading.
----@class Time
-Time = {}
+---@class time.Time
 
+--- IsZero reports whether t represents the zero time instant,
+--- January 1, year 1, 00:00:00 UTC.
+---@return boolean
+function time.Time:IsZero() end
+
+--- After reports whether the time instant t is after u.
+---@param u time.Time
+---@return boolean
+function time.Time:After(u) end
+
+--- Before reports whether the time instant t is before u.
+---@param u time.Time
+---@return boolean
+function time.Time:Before(u) end
+
+--- Compare compares the time instant t with u. If t is before u, it returns -1;
+--- if t is after u, it returns +1; if they're the same, it returns 0.
+---@param u time.Time
+---@return integer
+function time.Time:Compare(u) end
+
+--- Equal reports whether t and u represent the same time instant.
+--- Two times can be equal even if they are in different locations.
+--- For example, 6:00 +0200 and 4:00 UTC are Equal.
+--- See the documentation on the Time type for the pitfalls of using == with
+--- Time values; most code should use Equal instead.
+---@param u time.Time
+---@return boolean
+function time.Time:Equal(u) end
+
+--- A Month specifies a month of the year (January = 1, ...).
+---@alias time.Month integer
+
+--- String returns the English name of the month ("January", "February", ...).
+---@return string
+function time.Month:String() end
+
+--- A Weekday specifies a day of the week (Sunday = 0, ...).
+---@alias time.Weekday integer
+
+---@type time.Weekday
+time.Sunday = 0
+
+---@type time.Weekday
+time.Monday = 1
+
+---@type time.Weekday
+time.Tuesday = 2
+
+---@type time.Weekday
+time.Wednesday = 3
+
+---@type time.Weekday
+time.Thursday = 4
+
+---@type time.Weekday
+time.Friday = 5
+
+---@type time.Weekday
+time.Saturday = 6
+
+--- String returns the English name of the day ("Sunday", "Monday", ...).
+---@return string
+function time.Weekday:String() end
+
+--- Date returns the year, month, and day in which t occurs.
+---@return integer year
+---@return time.Month month
+---@return integer day
+function time.Time:Date() end
+
+--- Year returns the year in which t occurs.
+---@return integer
+function time.Time:Year() end
+
+--- Month returns the month of the year specified by t.
+---@return time.Month
+function time.Time:Month() end
+
+--- Day returns the day of the month specified by t.
+---@return integer
+function time.Time:Day() end
+
+--- Weekday returns the day of the week specified by t.
+---@return time.Weekday
+function time.Time:Weekday() end
+
+--- ISOWeek returns the ISO 8601 year and week number in which t occurs.
+--- Week ranges from 1 to 53. Jan 01 to Jan 03 of year n might belong to
+--- week 52 or 53 of year n-1, and Dec 29 to Dec 31 might belong to week 1
+--- of year n+1.
+---@return integer year
+---@return integer week
+function time.Time:ISOWeek() end
+
+--- Clock returns the hour, minute, and second within the day specified by t.
+---@return integer hour
+---@return integer min
+---@return integer sec
+function time.Time:Clock() end
+
+--- Hour returns the hour within the day specified by t, in the range [0, 23].
+---@return integer
+function time.Time:Hour() end
+
+--- Minute returns the minute offset within the hour specified by t, in the range [0, 59].
+---@return integer
+function time.Time:Minute() end
+
+--- Second returns the second offset within the minute specified by t, in the range [0, 59].
+---@return integer
+function time.Time:Second() end
+
+--- Nanosecond returns the nanosecond offset within the second specified by t,
+--- in the range [0, 999999999].
+---@return integer
+function time.Time:Nanosecond() end
+
+--- YearDay returns the day of the year specified by t, in the range [1,365] for non-leap years,
+--- and [1,366] in leap years.
+---@return integer
+function time.Time:YearDay() end
+
+--- A Duration represents the elapsed time between two instants
+--- as an int64 nanosecond count. The representation limits the
+--- largest representable duration to approximately 290 years.
+---@alias time.Duration integer
+
+--- Common durations. There is no definition for units of Day or larger
+--- to avoid confusion across daylight savings time zone transitions.
+---
+--- To count the number of units in a [Duration], divide:
+---
+--- 	second := time.Second
+--- 	fmt.Print(int64(second/time.Millisecond)) // prints 1000
+---
+--- To convert an integer number of units to a Duration, multiply:
+---
+--- 	seconds := 10
+--- 	fmt.Print(time.Duration(seconds)*time.Second) // prints 10s
+---@type time.Duration
+time.Nanosecond = 1
+
+--- String returns a string representing the duration in the form "72h3m0.5s".
+--- Leading zero units are omitted. As a special case, durations less than one
+--- second format use a smaller unit (milli-, micro-, or nanoseconds) to ensure
+--- that the leading digit is non-zero. The zero duration formats as 0s.
+---@return string
+function time.Duration:String() end
+
+--- Nanoseconds returns the duration as an integer nanosecond count.
+---@return integer
+function time.Duration:Nanoseconds() end
+
+--- Microseconds returns the duration as an integer microsecond count.
+---@return integer
+function time.Duration:Microseconds() end
+
+--- Milliseconds returns the duration as an integer millisecond count.
+---@return integer
+function time.Duration:Milliseconds() end
+
+--- Seconds returns the duration as a floating point number of seconds.
+---@return number
+function time.Duration:Seconds() end
+
+--- Minutes returns the duration as a floating point number of minutes.
+---@return number
+function time.Duration:Minutes() end
+
+--- Hours returns the duration as a floating point number of hours.
+---@return number
+function time.Duration:Hours() end
+
+--- Truncate returns the result of rounding d toward zero to a multiple of m.
+--- If m <= 0, Truncate returns d unchanged.
+---@param m time.Duration
+---@return time.Duration
+function time.Duration:Truncate(m) end
+
+--- Round returns the result of rounding d to the nearest multiple of m.
+--- The rounding behavior for halfway values is to round away from zero.
+--- If the result exceeds the maximum (or minimum)
+--- value that can be stored in a [Duration],
+--- Round returns the maximum (or minimum) duration.
+--- If m <= 0, Round returns d unchanged.
+---@param m time.Duration
+---@return time.Duration
+function time.Duration:Round(m) end
+
+--- Abs returns the absolute value of d.
+--- As a special case, Duration([math.MinInt64]) is converted to Duration([math.MaxInt64]),
+--- reducing its magnitude by 1 nanosecond.
+---@return time.Duration
+function time.Duration:Abs() end
+
+--- Add returns the time t+d.
+---@param d time.Duration
+---@return time.Time
+function time.Time:Add(d) end
+
+--- Sub returns the duration t-u. If the result exceeds the maximum (or minimum)
+--- value that can be stored in a [Duration], the maximum (or minimum) duration
+--- will be returned.
+--- To compute t-d for a duration d, use t.Add(-d).
+---@param u time.Time
+---@return time.Duration
+function time.Time:Sub(u) end
+
+--- Since returns the time elapsed since t.
+--- It is shorthand for time.Now().Sub(t).
+---@param t time.Time
+---@return time.Duration
+function time.Since(t) end
+
+--- Until returns the duration until t.
+--- It is shorthand for t.Sub(time.Now()).
+---@param t time.Time
+---@return time.Duration
+function time.Until(t) end
+
+--- AddDate returns the time corresponding to adding the
+--- given number of years, months, and days to t.
+--- For example, AddDate(-1, 2, 3) applied to January 1, 2011
+--- returns March 4, 2010.
+---
+--- Note that dates are fundamentally coupled to timezones, and calendrical
+--- periods like days don't have fixed durations. AddDate uses the Location of
+--- the Time value to determine these durations. That means that the same
+--- AddDate arguments can produce a different shift in absolute time depending on
+--- the base Time value and its Location. For example, AddDate(0, 0, 1) applied
+--- to 12:00 on March 27 always returns 12:00 on March 28. At some locations and
+--- in some years this is a 24 hour shift. In others it's a 23 hour shift due to
+--- daylight savings time transitions.
+---
+--- AddDate normalizes its result in the same way that Date does,
+--- so, for example, adding one month to October 31 yields
+--- December 1, the normalized form for November 31.
+---@param years integer
+---@param months integer
+---@param days integer
+---@return time.Time
+function time.Time:AddDate(years, months, days) end
+
+--- Now returns the current local time.
+---@return time.Time
+function time.Now() end
+
+--- UTC returns t with the location set to UTC.
+---@return time.Time
+function time.Time:UTC() end
+
+--- Local returns t with the location set to local time.
+---@return time.Time
+function time.Time:Local() end
+
+--- In returns a copy of t representing the same time instant, but
+--- with the copy's location information set to loc for display
+--- purposes.
+---
+--- In panics if loc is nil.
+---@param loc time.Location
+---@return time.Time
+function time.Time:In(loc) end
+
+--- Location returns the time zone information associated with t.
+---@return time.Location
+function time.Time:Location() end
+
+--- Zone computes the time zone in effect at time t, returning the abbreviated
+--- name of the zone (such as "CET") and its offset in seconds east of UTC.
+---@return string name
+---@return integer offset
+function time.Time:Zone() end
+
+--- ZoneBounds returns the bounds of the time zone in effect at time t.
+--- The zone begins at start and the next zone begins at end.
+--- If the zone begins at the beginning of time, start will be returned as a zero Time.
+--- If the zone goes on forever, end will be returned as a zero Time.
+--- The Location of the returned times will be the same as t.
+---@return time.Time start
+---@return time.Time end_
+function time.Time:ZoneBounds() end
+
+--- Unix returns t as a Unix time, the number of seconds elapsed
+--- since January 1, 1970 UTC. The result does not depend on the
+--- location associated with t.
+--- Unix-like operating systems often record time as a 32-bit
+--- count of seconds, but since the method here returns a 64-bit
+--- value it is valid for billions of years into the past or future.
+---@return integer
+function time.Time:Unix() end
+
+--- UnixMilli returns t as a Unix time, the number of milliseconds elapsed since
+--- January 1, 1970 UTC. The result is undefined if the Unix time in
+--- milliseconds cannot be represented by an int64 (a date more than 292 million
+--- years before or after 1970). The result does not depend on the
+--- location associated with t.
+---@return integer
+function time.Time:UnixMilli() end
+
+--- UnixMicro returns t as a Unix time, the number of microseconds elapsed since
+--- January 1, 1970 UTC. The result is undefined if the Unix time in
+--- microseconds cannot be represented by an int64 (a date before year -290307 or
+--- after year 294246). The result does not depend on the location associated
+--- with t.
+---@return integer
+function time.Time:UnixMicro() end
+
+--- UnixNano returns t as a Unix time, the number of nanoseconds elapsed
+--- since January 1, 1970 UTC. The result is undefined if the Unix time
+--- in nanoseconds cannot be represented by an int64 (a date before the year
+--- 1678 or after 2262). Note that this means the result of calling UnixNano
+--- on the zero Time is undefined. The result does not depend on the
+--- location associated with t.
+---@return integer
+function time.Time:UnixNano() end
+
+--- AppendBinary implements the [encoding.BinaryAppender] interface.
+---@param b integer[]
+---@return integer[]
+---@return any
+function time.Time:AppendBinary(b) end
+
+--- MarshalBinary implements the [encoding.BinaryMarshaler] interface.
+---@return integer[]
+---@return any
+function time.Time:MarshalBinary() end
+
+--- UnmarshalBinary implements the [encoding.BinaryUnmarshaler] interface.
+---@param data integer[]
+---@return any
+function time.Time:UnmarshalBinary(data) end
+
+--- GobEncode implements the gob.GobEncoder interface.
+---@return integer[]
+---@return any
+function time.Time:GobEncode() end
+
+--- GobDecode implements the gob.GobDecoder interface.
+---@param data integer[]
+---@return any
+function time.Time:GobDecode(data) end
+
+--- MarshalJSON implements the [encoding/json.Marshaler] interface.
+--- The time is a quoted string in the RFC 3339 format with sub-second precision.
+--- If the timestamp cannot be represented as valid RFC 3339
+--- (e.g., the year is out of range), then an error is reported.
+---@return integer[]
+---@return any
+function time.Time:MarshalJSON() end
+
+--- UnmarshalJSON implements the [encoding/json.Unmarshaler] interface.
+--- The time must be a quoted string in the RFC 3339 format.
+---@param data integer[]
+---@return any
+function time.Time:UnmarshalJSON(data) end
+
+--- AppendText implements the [encoding.TextAppender] interface.
+--- The time is formatted in RFC 3339 format with sub-second precision.
+--- If the timestamp cannot be represented as valid RFC 3339
+--- (e.g., the year is out of range), then an error is returned.
+---@param b integer[]
+---@return integer[]
+---@return any
+function time.Time:AppendText(b) end
+
+--- MarshalText implements the [encoding.TextMarshaler] interface. The output
+--- matches that of calling the [Time.AppendText] method.
+---
+--- See [Time.AppendText] for more information.
+---@return integer[]
+---@return any
+function time.Time:MarshalText() end
+
+--- UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+--- The time must be in the RFC 3339 format.
+---@param data integer[]
+---@return any
+function time.Time:UnmarshalText(data) end
+
+--- Unix returns the local Time corresponding to the given Unix time,
+--- sec seconds and nsec nanoseconds since January 1, 1970 UTC.
+--- It is valid to pass nsec outside the range [0, 999999999].
+--- Not all sec values have a corresponding time value. One such
+--- value is 1<<63-1 (the largest int64 value).
+---@param sec integer
+---@param nsec integer
+---@return time.Time
+function time.Unix(sec, nsec) end
+
+--- UnixMilli returns the local Time corresponding to the given Unix time,
+--- msec milliseconds since January 1, 1970 UTC.
+---@param msec integer
+---@return time.Time
+function time.UnixMilli(msec) end
+
+--- UnixMicro returns the local Time corresponding to the given Unix time,
+--- usec microseconds since January 1, 1970 UTC.
+---@param usec integer
+---@return time.Time
+function time.UnixMicro(usec) end
+
+--- IsDST reports whether the time in the configured location is in Daylight Savings Time.
+---@return boolean
+function time.Time:IsDST() end
+
+--- Date returns the Time corresponding to
+---
+--- 	yyyy-mm-dd hh:mm:ss + nsec nanoseconds
+---
+--- in the appropriate zone for that time in the given location.
+---
+--- The month, day, hour, min, sec, and nsec values may be outside
+--- their usual ranges and will be normalized during the conversion.
+--- For example, October 32 converts to November 1.
+---
+--- A daylight savings time transition skips or repeats times.
+--- For example, in the United States, March 13, 2011 2:15am never occurred,
+--- while November 6, 2011 1:15am occurred twice. In such cases, the
+--- choice of time zone, and therefore the time, is not well-defined.
+--- Date returns a time that is correct in one of the two zones involved
+--- in the transition, but it does not guarantee which.
+---
+--- Date panics if loc is nil.
 ---@param year integer
----@param month Month
+---@param month time.Month
 ---@param day integer
 ---@param hour integer
 ---@param min integer
 ---@param sec integer
 ---@param nsec integer
----@param loc Location
----@return Time
-function Date(year, month, day, hour, min, sec, nsec, loc) end
+---@param loc time.Location
+---@return time.Time
+function time.Date(year, month, day, hour, min, sec, nsec, loc) end
 
----@return Time
-function Now() end
+--- Truncate returns the result of rounding t down to a multiple of d (since the zero time).
+--- If d <= 0, Truncate returns t stripped of any monotonic clock reading but otherwise unchanged.
+---
+--- Truncate operates on the time as an absolute duration since the
+--- zero time; it does not operate on the presentation form of the
+--- time. Thus, Truncate(Hour) may return a time with a non-zero
+--- minute, depending on the time's Location.
+---@param d time.Duration
+---@return time.Time
+function time.Time:Truncate(d) end
 
----@param layout string
----@param value string
----@return Time
----@return any
-function Parse(layout, value) end
+--- Round returns the result of rounding t to the nearest multiple of d (since the zero time).
+--- The rounding behavior for halfway values is to round up.
+--- If d <= 0, Round returns t stripped of any monotonic clock reading but otherwise unchanged.
+---
+--- Round operates on the time as an absolute duration since the
+--- zero time; it does not operate on the presentation form of the
+--- time. Thus, Round(Hour) may return a time with a non-zero
+--- minute, depending on the time's Location.
+---@param d time.Duration
+---@return time.Time
+function time.Time:Round(d) end
 
----@param layout string
----@param value string
----@param loc Location
----@return Time
----@return any
-function ParseInLocation(layout, value, loc) end
+--- A Location maps time instants to the zone in use at that time.
+--- Typically, the Location represents the collection of time offsets
+--- in use in a geographical area. For many Locations the time offset varies
+--- depending on whether daylight savings time is in use at the time instant.
+---
+--- Location is used to provide a time zone in a printed Time value and for
+--- calculations involving intervals that may cross daylight savings time
+--- boundaries.
+---@class time.Location
 
----@param sec integer
----@param nsec integer
----@return Time
-function Unix(sec, nsec) end
-
----@param usec integer
----@return Time
-function UnixMicro(usec) end
-
----@param msec integer
----@return Time
-function UnixMilli(msec) end
-
----@param d Duration
----@return Time
-function Time:Add(d) end
-
----@param years integer
----@param months integer
----@param days integer
----@return Time
-function Time:AddDate(years, months, days) end
-
----@param u Time
----@return boolean
-function Time:After(u) end
-
----@param b integer[]
----@return integer[]
----@return any
-function Time:AppendBinary(b) end
-
----@param b integer[]
----@param layout string
----@return integer[]
-function Time:AppendFormat(b, layout) end
-
----@param b integer[]
----@return integer[]
----@return any
-function Time:AppendText(b) end
-
----@param u Time
----@return boolean
-function Time:Before(u) end
-
----@return integer hour
----@return integer min
----@return integer sec
-function Time:Clock() end
-
----@param u Time
----@return integer
-function Time:Compare(u) end
-
----@return integer year
----@return Month month
----@return integer day
-function Time:Date() end
-
----@return integer
-function Time:Day() end
-
----@param u Time
----@return boolean
-function Time:Equal(u) end
-
----@param layout string
+--- String returns a descriptive name for the time zone information,
+--- corresponding to the name argument to [LoadLocation] or [FixedZone].
 ---@return string
-function Time:Format(layout) end
+function time.Location:String() end
 
----@return string
-function Time:GoString() end
+--- FixedZone returns a [Location] that always uses
+--- the given zone name and offset (seconds east of UTC).
+---@param name string
+---@param offset integer
+---@return time.Location
+function time.FixedZone(name, offset) end
 
+--- LoadLocation returns a [Location] with the given name.
+---
+--- If the name is "" or "UTC", LoadLocation returns [UTC].
+--- If the name is "Local", LoadLocation returns [Local].
+---
+--- Otherwise, a new [Location] is created where the name is taken
+--- to be a location name corresponding to a file
+--- in the IANA Time Zone database, such as "America/New_York".
+---
+--- LoadLocation looks for the IANA Time Zone database in the following
+--- locations in order:
+---
+---   - the directory or uncompressed zip file named by the ZONEINFO environment variable
+---   - on a Unix system, the system standard installation location
+---   - $GOROOT/lib/time/zoneinfo.zip
+---   - the time/tzdata package, if it was imported
+---@param name string
+---@return time.Location
+---@return any
+function time.LoadLocation(name) end
+
+--- LoadLocationFromTZData returns a new [Location] with the given name
+--- initialized from the IANA Time Zone database-formatted data.
+--- The data should be in the format of a standard IANA time zone file
+--- (for example, the content of /etc/localtime on Unix systems).
+---@param name string
 ---@param data integer[]
+---@return time.Location
 ---@return any
-function Time:GobDecode(data) end
-
----@return integer[]
----@return any
-function Time:GobEncode() end
-
----@return integer
-function Time:Hour() end
-
----@return integer year
----@return integer week
-function Time:ISOWeek() end
-
----@param loc Location
----@return Time
-function Time:In(loc) end
-
----@return boolean
-function Time:IsDST() end
-
----@return boolean
-function Time:IsZero() end
-
----@return Time
-function Time:Local() end
-
----@return Location
-function Time:Location() end
-
----@return integer[]
----@return any
-function Time:MarshalBinary() end
-
----@return integer[]
----@return any
-function Time:MarshalJSON() end
-
----@return integer[]
----@return any
-function Time:MarshalText() end
-
----@return integer
-function Time:Minute() end
-
----@return Month
-function Time:Month() end
-
----@return integer
-function Time:Nanosecond() end
-
----@param d Duration
----@return Time
-function Time:Round(d) end
-
----@return integer
-function Time:Second() end
-
----@return string
-function Time:String() end
-
----@param u Time
----@return Duration
-function Time:Sub(u) end
-
----@param d Duration
----@return Time
-function Time:Truncate(d) end
-
----@return Time
-function Time:UTC() end
-
----@return integer
-function Time:Unix() end
-
----@return integer
-function Time:UnixMicro() end
-
----@return integer
-function Time:UnixMilli() end
-
----@return integer
-function Time:UnixNano() end
-
----@param data integer[]
----@return any
-function Time:UnmarshalBinary(data) end
-
----@param data integer[]
----@return any
-function Time:UnmarshalJSON(data) end
-
----@param data integer[]
----@return any
-function Time:UnmarshalText(data) end
-
----@return Weekday
-function Time:Weekday() end
-
----@return integer
-function Time:Year() end
-
----@return integer
-function Time:YearDay() end
-
----@return string name
----@return integer offset
-function Time:Zone() end
-
----@return Time start
----@return Time end
-function Time:ZoneBounds() end
+function time.LoadLocationFromTZData(name, data) end
