@@ -5,7 +5,57 @@
 ---@field Cursor Cursor Cursor is the currently active buffer cursor
 ---@field DoubleClick boolean Was the last mouse event actually a double click? Useful for detecting triple clicks -- if a double click is detected but the last mouse event was actually a double click, it's a triple click
 ---@field TripleClick boolean Same here, just to keep track for mouse move events
+---@field HasPrompt boolean
+---@field HasMessage boolean
+---@field HasError boolean
+---@field HasYN boolean
+---@field PromptType string
+---@field Msg string
+---@field YNResp boolean
+---@field History table<string, string[]>
+---@field HistoryNum integer
+---@field HistorySearch boolean
+---@field HistorySearchPrefix string
+---@field HasGutter boolean
+---@field PromptCallback fun(resp:string, canceled:boolean)|nil
+---@field EventCallback fun(resp:string)|nil
+---@field YNCallback fun(yes:boolean, canceled:boolean)|nil
 local InfoPane = {}
+
+--- Message sends a message to the user (info bar).
+---@param ... any
+function InfoPane:Message(...) end
+
+--- GutterMessage displays a message and marks it as a gutter message.
+---@param ... any
+function InfoPane:GutterMessage(...) end
+
+--- ClearGutter clears the info bar gutter message.
+function InfoPane:ClearGutter() end
+
+--- Error sends an error message to the user.
+---@param ... any
+function InfoPane:Error(...) end
+
+--- Prompt starts a prompt in the info bar.
+---@param prompt string
+---@param msg string
+---@param ptype string
+---@param eventcb fun(resp:string)|nil
+---@param donecb fun(resp:string, canceled:boolean)|nil
+function InfoPane:Prompt(prompt, msg, ptype, eventcb, donecb) end
+
+--- YNPrompt creates a yes/no prompt.
+---@param prompt string
+---@param donecb fun(yes:boolean, canceled:boolean)|nil
+function InfoPane:YNPrompt(prompt, donecb) end
+
+--- DonePrompt finishes the current prompt.
+---@param canceled boolean
+function InfoPane:DonePrompt(canceled) end
+
+--- Reset resets the infobuffer message/state.
+function InfoPane:Reset() end
 
 --- ScrollUp is not an action
 ---@param n integer
