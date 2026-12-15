@@ -3,6 +3,7 @@
 --- The TabList is a list of tabs and a window to display the tab bar
 --- at the top of the screen
 ---@class TabList
+---@operator unm: TabList
 ---@field List Tab[]
 local TabList = {}
 

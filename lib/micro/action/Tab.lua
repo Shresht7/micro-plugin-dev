@@ -5,6 +5,7 @@
 --- a split tree (stored as just the root node), and a uiwindow
 --- to display the UI elements like the borders between splits
 ---@class Tab
+---@operator unm: Tab
 ---@field Panes Pane[]
 local Tab = {}
 

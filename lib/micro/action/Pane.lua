@@ -2,6 +2,7 @@
 
 --- A Pane is a general interface for a window in the editor.
 ---@class Pane
+---@operator unm: Pane
 local Pane = {}
 
 ---@param arg1 Event

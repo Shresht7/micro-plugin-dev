@@ -2,10 +2,12 @@
 
 --- An opaque syntax-highlighting state stored at the end of a line.
 ---@class State
+---@operator unm: State
 local State = {}
 
 --- LineStates is an interface for a buffer-like object which can also store the states and matches for every line
 ---@class LineStates
+---@operator unm: LineStates
 local LineStates = {}
 
 ---@param n integer
@@ -33,6 +35,7 @@ function LineStates:Unlock() end
 
 --- A Highlighter contains the information needed to highlight a string
 ---@class Highlighter
+---@operator unm: Highlighter
 ---@field Def Def
 local Highlighter = {}
 

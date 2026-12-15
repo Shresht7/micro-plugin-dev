@@ -2,6 +2,7 @@
 
 --- Message represents the information for a gutter message
 ---@class Message
+---@operator unm: Message
 ---@field Msg string The Msg iteslf
 ---@field Start Loc Start and End locations for the message
 ---@field End Loc Start and End locations for the message

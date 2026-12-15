@@ -8,6 +8,7 @@
 --- on filename or header (the first line of the file)
 --- Then it has the rules which define how to highlight the file
 ---@class Def
+---@operator unm: Def
 ---@field FileType string
 ---@field FileNameRegex regexp.Regexp
 ---@field HeaderRegex regexp.Regexp
@@ -33,6 +34,7 @@ function Def:HasFileSignature() end
 function Def:MatchFileSignature(line) end
 
 ---@class Header
+---@operator unm: Header
 ---@field FileType string
 ---@field FileNameRegex regexp.Regexp
 ---@field HeaderRegex regexp.Regexp
@@ -40,11 +42,13 @@ function Def:MatchFileSignature(line) end
 local Header = {}
 
 ---@class HeaderYaml
+---@operator unm: HeaderYaml
 ---@field FileType string
 ---@field Detect any
 local HeaderYaml = {}
 
 ---@class File
+---@operator unm: File
 ---@field FileType string
 local File = {}
 

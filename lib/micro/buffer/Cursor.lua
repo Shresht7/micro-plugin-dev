@@ -3,6 +3,7 @@
 --- The Cursor struct stores the location of the cursor in the buffer
 --- as well as the selection
 ---@class Cursor
+---@operator unm: Cursor
 ---@field X integer
 ---@field Y integer
 ---@field LastVisualX integer Last visual x position of the cursor. Used in cursor up/down movements for remembering the original x position when moving to a line that is shorter than current x position.

@@ -6,6 +6,7 @@
 --- Note: to be compatible with tcell events,
 --- for ctrl keys r=code
 ---@class KeyEvent
+---@operator unm: KeyEvent
 local KeyEvent = {}
 
 ---@return string

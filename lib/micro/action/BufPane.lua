@@ -6,6 +6,7 @@
 --- The ActionHandler can access the window for necessary info about
 --- visual positions for mouse clicks and scrolling
 ---@class BufPane
+---@operator unm: BufPane
 ---@field Buf Buffer Buf is the buffer this BufPane views
 ---@field Cursor Cursor Cursor is the currently active buffer cursor
 ---@field DoubleClick boolean Was the last mouse event actually a double click? Useful for detecting triple clicks -- if a double click is detected but the last mouse event was actually a double click, it's a triple click

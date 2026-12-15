@@ -1,6 +1,7 @@
 ---@meta
 
 ---@class InfoPane
+---@operator unm: InfoPane
 ---@field Buf Buffer Buf is the buffer this BufPane views
 ---@field Cursor Cursor Cursor is the currently active buffer cursor
 ---@field DoubleClick boolean Was the last mouse event actually a double click? Useful for detecting triple clicks -- if a double click is detected but the last mouse event was actually a double click, it's a triple click

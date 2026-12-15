@@ -2,6 +2,7 @@
 
 --- Loc stores a location
 ---@class Loc
+---@operator unm: Loc
 ---@field X integer
 ---@field Y integer
 local Loc = {}

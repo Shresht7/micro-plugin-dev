@@ -3,6 +3,7 @@
 --- A LineArray simply stores and array of lines and makes it easy to insert
 --- and delete in it
 ---@class LineArray
+---@operator unm: LineArray
 ---@field Endings FileFormat
 local LineArray = {}
 

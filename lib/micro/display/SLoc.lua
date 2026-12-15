@@ -5,6 +5,7 @@
 --- multiple visual lines (rows). So SLoc stores a number of a line in the buffer
 --- and a number of a row within this line.
 ---@class SLoc
+---@operator unm: SLoc
 ---@field Line integer
 ---@field Row integer
 local SLoc = {}

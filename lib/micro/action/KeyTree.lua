@@ -5,6 +5,7 @@
 --- modes, which affects the action that is returned for a key event.
 --- The tree acts like a Trie for Events to handle sequence events.
 ---@class KeyTree
+---@operator unm: KeyTree
 local KeyTree = {}
 
 --- RegisterKeyBinding registers a PaneKeyAction with an Event.

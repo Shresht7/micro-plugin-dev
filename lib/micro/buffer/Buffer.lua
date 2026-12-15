@@ -9,6 +9,7 @@
 --- purposes so it doesn't have to rehighlight everything on every update.
 --- Likewise for the search highlighting.
 ---@class Buffer
+---@operator unm: Buffer
 ---@field UndoStack TEStack
 ---@field RedoStack TEStack
 ---@field ModTime time.Time Stores the last modification time of the file the buffer is pointing to

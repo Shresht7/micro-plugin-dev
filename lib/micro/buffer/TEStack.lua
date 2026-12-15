@@ -2,6 +2,7 @@
 
 --- TEStack is a simple implementation of a LIFO stack for text events
 ---@class TEStack
+---@operator unm: TEStack
 ---@field Top Element
 ---@field Size integer
 local TEStack = {}
